@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GO</title>
+  <style>
+    /* 严格白底、黑字、黑框，无图片、无彩色、无渐变 */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+      background: #ffffff;
+      color: #000000;
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", monospace, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .app-layout {
+      flex: 1;
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .app-layout.single-column {
+      align-items: center;
+    }
+
+    .column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .main-column {
+      width: 100%;
+      max-width: 480px;
+      flex: 1 1 460px;
+    }
+
+    .phone-column {
+      width: 100%;
+      max-width: 400px;
+      flex: 1 1 380px;
+    }
+
+    .box {
+      border: 1px solid #000000;
+      background: #ffffff;
+      padding: 14px;
+    }
+
+    .sub-box {
+      border: 1px solid #000000;
+      padding: 10px;
+      background: #ffffff;
+    }
+
+    .section-title {
+      font-weight: 700;
+      font-size: 14px;
+      border-bottom: 1px solid #000000;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+
+    .sub-title {
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #000000;
+    }
+
+    .top-bar {
+      display: flex;
+      gap: 0;
+      padding: 0;
+    }
+
+    .stat-cell {
+      flex: 1;
+      padding: 12px 14px;
+      border-right: 1px solid #000000;
+    }
+
+    .stat-cell:last-child {
+      border-right: none;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 26px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.5px;
+    }
+
+    .stat-unit {
+      font-size: 14px;
+      font-weight: 400;
+    }
+
+    .action-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      appearance: none;
+      background: #ffffff;
+      color: #000000;
+      border: 1px solid #000000;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #000000;
+      color: #ffffff;
+    }
+
+    .btn:active:not(:disabled) {
+      background: #000000;
+      color: #ffffff;
+    }
+
+    .btn:disabled {
+      border-style: dashed;
+      cursor: not-allowed;
+      background: #ffffff;
+      color: #000000;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 16px;
+      font-weight: 700;
+      border-width: 2px;
+    }
+
+    .btn-small {
+      padding: 4px 10px;
+      font-size: 12px;
+    }
+
+    .hint-line {
+      font-size: 13px;
+      min-height: 20px;
+    }
+
+    .metrics-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 12px;
+      padding-top: 8px;
+      border-top: 1px solid #000000;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .plain-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    .plain-list li {
+      padding-left: 10px;
+      border-left: 2px solid #000000;
+    }
+
+    .footrest-note {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed #000000;
+      font-size: 12px;
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 200px;
+      overflow-y: auto;
+      font-size: 13px;
+    }
+
+    .log-item {
+      padding-bottom: 6px;
+      border-bottom: 1px dashed #000000;
+    }
+
+    .log-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .log-time {
+      font-variant-numeric: tabular-nums;
+      margin-right: 6px;
+      font-size: 12px;
+    }
+
+    .milestone-banner {
+      border-width: 2px;
+    }
+
+    .milestone-banner p + p {
+      margin-top: 6px;
+    }
+
+    .phone-shell {
+      padding: 0;
+      border-width: 2px;
+      display: flex;
+      flex-direction: column;
+      min-height: 520px;
+    }
+
+    .phone-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-bottom: 1px solid #000000;
+      font-size: 12px;
+    }
+
+    .phone-title {
+      font-weight: 700;
+    }
+
+    .weather-push {
+      padding: 10px 12px;
+      border-bottom: 2px solid #000000;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .push-tag {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .push-body {
+      font-size: 13px;
+    }
+
+    .push-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .phone-tabs {
+      display: flex;
+      border-bottom: 1px solid #000000;
+    }
+
+    .tab-btn {
+      flex: 1;
+      appearance: none;
+      background: #ffffff;
+      color: #000000;
+      border: none;
+      border-right: 1px solid #000000;
+      padding: 8px 6px;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .tab-btn:last-child {
+      border-right: none;
+    }
+
+    .tab-btn:hover {
+      text-decoration: underline;
+    }
+
+    .tab-btn.active {
+      background: #000000;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .badge {
+      margin-left: 3px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .phone-screen {
+      padding: 12px;
+      flex: 1;
+      overflow-y: auto;
+      max-height: 520px;
+    }
+
+    .card-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg-card {
+      border: 1px solid #000000;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .msg-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      border-bottom: 1px dashed #000000;
+      padding-bottom: 4px;
+    }
+
+    .msg-sender {
+      font-weight: 700;
+    }
+
+    .msg-body {
+      font-size: 13px;
+    }
+
+    .msg-effect {
+      font-size: 12px;
+      padding-top: 2px;
+    }
+
+    .msg-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 4px;
+    }
+
+    .social-profile {
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .social-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .social-post-title {
+      font-weight: 700;
+      font-size: 13px;
+      padding: 4px 0;
+      border-top: 1px dashed #000000;
+      border-bottom: 1px dashed #000000;
+    }
+
+    .social-meta {
+      font-size: 12px;
+    }
+
+    .comments-section {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .empty-tip {
+      border: 1px dashed #000000;
+      padding: 10px;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .footer-bar {
+      width: 100%;
+      border-top: 1px solid #000000;
+      padding: 8px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      background: #ffffff;
+    }
+
+    @media (max-width: 780px) {
+      .app-layout {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .main-column,
+      .phone-column {
+        max-width: none;
+      }
+
+      .phone-shell {
+        min-height: 360px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-layout single-column">
+    <main id="main-column" class="column main-column">
+      <header id="top-bar" class="box top-bar">
+        <div class="stat-cell" id="stat-speed-cell">
+          <div class="stat-label">速度</div>
+          <div class="stat-value"><span id="speed-value">0.0</span> <span class="stat-unit">km/h</span></div>
+        </div>
+        <div class="stat-cell hidden" id="stat-hype-cell">
+          <div class="stat-label">热度</div>
+          <div class="stat-value"><span id="hype-value">0</span></div>
+        </div>
+        <div class="stat-cell hidden" id="stat-funds-cell">
+          <div class="stat-label">资金</div>
+          <div class="stat-value">¥<span id="funds-value">0</span></div>
+        </div>
+      </header>
+
+      <section id="action-box" class="box action-box">
+        <div class="action-row">
+          <button id="push-btn" class="btn btn-primary" type="button">推轮椅</button>
+        </div>
+        <div id="push-hint" class="hint-line">按按钮或空格键推动轮圈。</div>
+        <div id="status-metrics" class="metrics-row hidden">
+          <span>当前上限：<strong id="cap-value">5.0</strong> km/h</span>
+          <span>冷却：<strong id="cd-value">0.85</strong> s</span>
+          <span>阻力：<strong id="drag-value">高</strong></span>
+          <span id="wind-status" class="hidden">风向：<strong>西北顺风 5~7级</strong></span>
+        </div>
+      </section>
+
+      <section id="gear-box" class="box gear-box hidden">
+        <div class="section-title">轮椅状态</div>
+        <ul id="gear-list" class="plain-list"></ul>
+        <div class="footrest-note" title="从未承重，但陪你到了这里。">脚踏板：空着（从未承重）</div>
+      </section>
+
+      <section id="log-box" class="box log-box hidden">
+        <div class="section-title">记录</div>
+        <div id="log-list" class="log-list"></div>
+      </section>
+
+      <section id="milestone-banner" class="box milestone-banner hidden">
+        <div class="section-title">原型阶段完成（0 → 30 km/h）</div>
+        <p>已解锁【资金】并获得第一笔广告代言费。速度 → 热度 → 资金 → 改装的核心闭环已跑通。</p>
+        <p>你可以继续推轮椅滑行观察热度与流量分成变化，或点击右下角重置重新体验开局流程。</p>
+      </section>
+    </main>
+
+    <aside id="phone-column" class="column phone-column hidden" aria-label="手机界面">
+      <div class="box phone-shell">
+        <div class="phone-header">
+          <span class="phone-title">手机</span>
+          <span id="phone-status-text" class="phone-status">信号正常</span>
+        </div>
+
+        <div id="weather-push" class="weather-push hidden">
+          <div class="push-tag">[天气推送]</div>
+          <div class="push-body">今日西北风 5 级，阵风 7 级。</div>
+          <div class="push-actions">
+            <button id="use-wind-btn" class="btn btn-small" type="button">借风加速</button>
+          </div>
+        </div>
+
+        <nav id="phone-tabs" class="phone-tabs" aria-label="手机应用">
+          <button id="tab-messages" class="tab-btn active" data-tab="messages" type="button">
+            消息<span id="badge-messages" class="badge hidden">[新]</span>
+          </button>
+          <button id="tab-news" class="tab-btn hidden" data-tab="news" type="button">
+            新闻<span id="badge-news" class="badge hidden">[新]</span>
+          </button>
+          <button id="tab-social" class="tab-btn hidden" data-tab="social" type="button">
+            社交媒体<span id="badge-social" class="badge hidden">[新]</span>
+          </button>
+          <button id="tab-dm" class="tab-btn hidden" data-tab="dm" type="button">
+            私信<span id="badge-dm" class="badge hidden">[新]</span>
+          </button>
+        </nav>
+
+        <div class="phone-screen">
+          <div id="panel-messages" class="phone-panel">
+            <div id="messages-list" class="card-stack"></div>
+          </div>
+
+          <div id="panel-news" class="phone-panel hidden">
+            <div id="news-list" class="card-stack"></div>
+          </div>
+
+          <div id="panel-social" class="phone-panel hidden">
+            <div class="sub-box social-profile">
+              <div class="social-row">
+                <span>账号：<strong>轮椅少年</strong></span>
+                <span>粉丝：<strong id="fans-value">0</strong></span>
+              </div>
+              <div class="social-post-title">热门视频：《顺风实测：轮椅超新国标电动车》</div>
+              <div class="social-row social-meta">
+                <span>播放：<span id="views-value">12</span></span>
+                <span>点赞：<span id="likes-value">1</span></span>
+              </div>
+            </div>
+
+            <div id="comments-section" class="comments-section hidden">
+              <div class="sub-title">评论区（听劝可采纳）</div>
+              <div id="comments-list" class="card-stack"></div>
+            </div>
+            <div id="comments-locked-tip" class="empty-tip">
+              视频刚发出去，评论区正在加载更多网友……
+            </div>
+          </div>
+
+          <div id="panel-dm" class="phone-panel hidden">
+            <div id="dm-list" class="card-stack"></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="footer-bar">
+    <span id="stage-indicator">阶段：0 → 5 km/h（徒手推轮）</span>
+    <button id="reset-btn" class="btn btn-small" type="button">重置进度</button>
+  </footer>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const COMMENT_POOL = [
+        {
+          id: "c_amazed",
+          user: "路口等红灯的电驴车主",
+          text: "卧槽刚刚嗖一下从我旁边过去的是轮椅？？我表显都 25 了你还能超我？",
+          adoptable: false,
+          delayAfterUnlock: 0.4,
+        },
+        {
+          id: "c_weight",
+          user: "轻量化骑行佬",
+          text: "把你书包和外套脱了减重啊，能快一点是一点！",
+          adoptable: true,
+          btnLabel: "采纳：脱下书包和外套",
+          doneLabel: "已采纳（减重）",
+          gearText: "减重：脱掉了书包与外套（速度上限 +1.5 km/h）",
+          logText: "把书包和外套放在了路边，车子明显轻快了。",
+          effectText: "上限 +1.5 km/h，推力略微提升",
+          apply(state) {
+            state.bonusCap += 1.5;
+            state.bonusPush += 0.35;
+          },
+          delayAfterUnlock: 1.5,
+        },
+        {
+          id: "c_aero",
+          user: "破风研究协会",
+          text: "你坐那么直迎风面太大了，趴下来学自行车破风！",
+          adoptable: true,
+          btnLabel: "采纳：趴低身子破风",
+          doneLabel: "已采纳（低风阻姿势）",
+          gearText: "姿势：俯身破风（速度上限 +2.0 km/h，风阻下降）",
+          logText: "压低上半身贴近大腿，呼啸的风声从头顶滑过去。",
+          effectText: "上限 +2.0 km/h，空气阻力明显下降",
+          apply(state) {
+            state.bonusCap += 2.0;
+            state.dragMultiplier *= 0.8;
+          },
+          delayAfterUnlock: 3.2,
+        },
+        {
+          id: "c_oil",
+          user: "小区厨房战神",
+          text: "往轮毂缝里滴点家里炒菜的香油润滑一下。",
+          adoptable: true,
+          btnLabel: "采纳：往轮毂滴香油",
+          doneLabel: "已采纳（香油润滑）",
+          gearText: "润滑：家用香油（速度上限 +1.8 km/h，带点香味）",
+          logText: "虽然听起来很离谱，但滴完香油轮子居然真的顺滑了一点，还挺香。",
+          effectText: "上限 +1.8 km/h，滚动阻力进一步下降",
+          apply(state) {
+            state.bonusCap += 1.8;
+            state.dragMultiplier *= 0.86;
+          },
+          delayAfterUnlock: 5.0,
+        },
+        {
+          id: "c_talisman",
+          user: "物理玄学爱好者",
+          text: "拿张纸写个“顺风顺水”贴扶手上，信我，有用！",
+          adoptable: true,
+          btnLabel: "采纳：贴上玄学纸条",
+          doneLabel: "已采纳（玄学加持）",
+          gearText: "玄学：“顺风顺水”手写纸条（心理速度 +0.2 km/h）",
+          logText: "在扶手上贴了张“顺风顺水”，物理上意义不大，但网友很买账，热度涨了。",
+          effectText: "心理上限 +0.2 km/h，热度 +35",
+          apply(state) {
+            state.bonusCap += 0.2;
+            state.hype += 35;
+          },
+          delayAfterUnlock: 7.2,
+        },
+      ];
+
+      function createInitialState() {
+        return {
+          speed: 0,
+          peakSpeed: 0,
+          cooldownRemaining: 0,
+          hype: 0,
+          funds: 0,
+          fans: 0,
+          views: 12,
+          likes: 1,
+
+          hasGloves: false,
+          hasBigWheels: false,
+          windActive: false,
+          windUnlocked: false,
+          phoneUnlocked: false,
+          momMsgSent: false,
+          dadMsgSent: false,
+          milestone25Unlocked: false,
+          commentsUnlocked: false,
+          milestone30Unlocked: false,
+          adAccepted: false,
+
+          adoptedComments: {},
+          shownComments: {},
+          commentsUnlockTime: null,
+
+          bonusCap: 0,
+          bonusPush: 0,
+          dragMultiplier: 1.0,
+
+          capHitTimer5: 0,
+          capHitTimer10: 0,
+          capHitTimer20: 0,
+          hitCap5Clicks: 0,
+
+          activeTab: "messages",
+          unread: {
+            messages: false,
+            news: false,
+            social: false,
+            dm: false,
+          },
+          elapsed: 0,
+          logs: [],
+          messages: [],
+          news: [],
+          dms: [],
+        };
+      }
+
+      let state = createInitialState();
+      let lastTimestamp = performance.now();
+
+      const dom = {
+        app: document.getElementById("app"),
+        speedValue: document.getElementById("speed-value"),
+        hypeCell: document.getElementById("stat-hype-cell"),
+        hypeValue: document.getElementById("hype-value"),
+        fundsCell: document.getElementById("stat-funds-cell"),
+        fundsValue: document.getElementById("funds-value"),
+        pushBtn: document.getElementById("push-btn"),
+        pushHint: document.getElementById("push-hint"),
+        statusMetrics: document.getElementById("status-metrics"),
+        capValue: document.getElementById("cap-value"),
+        cdValue: document.getElementById("cd-value"),
+        dragValue: document.getElementById("drag-value"),
+        windStatus: document.getElementById("wind-status"),
+        gearBox: document.getElementById("gear-box"),
+        gearList: document.getElementById("gear-list"),
+        logBox: document.getElementById("log-box"),
+        logList: document.getElementById("log-list"),
+        milestoneBanner: document.getElementById("milestone-banner"),
+
+        phoneColumn: document.getElementById("phone-column"),
+        phoneStatusText: document.getElementById("phone-status-text"),
+        weatherPush: document.getElementById("weather-push"),
+        useWindBtn: document.getElementById("use-wind-btn"),
+
+        tabMessages: document.getElementById("tab-messages"),
+        tabNews: document.getElementById("tab-news"),
+        tabSocial: document.getElementById("tab-social"),
+        tabDm: document.getElementById("tab-dm"),
+
+        badgeMessages: document.getElementById("badge-messages"),
+        badgeNews: document.getElementById("badge-news"),
+        badgeSocial: document.getElementById("badge-social"),
+        badgeDm: document.getElementById("badge-dm"),
+
+        panelMessages: document.getElementById("panel-messages"),
+        panelNews: document.getElementById("panel-news"),
+        panelSocial: document.getElementById("panel-social"),
+        panelDm: document.getElementById("panel-dm"),
+
+        messagesList: document.getElementById("messages-list"),
+        newsList: document.getElementById("news-list"),
+        fansValue: document.getElementById("fans-value"),
+        viewsValue: document.getElementById("views-value"),
+        likesValue: document.getElementById("likes-value"),
+        commentsSection: document.getElementById("comments-section"),
+        commentsLockedTip: document.getElementById("comments-locked-tip"),
+        commentsList: document.getElementById("comments-list"),
+        dmList: document.getElementById("dm-list"),
+
+        stageIndicator: document.getElementById("stage-indicator"),
+        resetBtn: document.getElementById("reset-btn"),
+      };
+
+      function getPhysicsParams() {
+        let baseCap = 5.0;
+        let cooldown = 0.85;
+        let pushImpulse = 1.95;
+        let linearDrag = 0.20;
+        let baseDrag = 0.14;
+        let dragLabel = "高（原厂小轮）";
+        let windAccel = 0;
+
+        if (state.hasGloves) {
+          baseCap = 10.0;
+          cooldown = 0.28;
+          pushImpulse = 1.75;
+          linearDrag = 0.17;
+          baseDrag = 0.11;
+        }
+
+        if (state.hasBigWheels) {
+          baseCap = 20.0;
+          cooldown = 0.23;
+          pushImpulse = 2.45;
+          linearDrag = 0.055;
+          baseDrag = 0.035;
+          dragLabel = "低（大轮+好轴承）";
+        }
+
+        if (state.windActive) {
+          baseCap = 25.5;
+          windAccel = 1.15;
+          dragLabel = "极低（顺风借力）";
+        }
+
+        const finalCap = baseCap + state.bonusCap;
+        const finalPush = pushImpulse + state.bonusPush;
+        const finalLinearDrag = linearDrag * state.dragMultiplier;
+        const finalBaseDrag = baseDrag * state.dragMultiplier;
+
+        if (state.adoptedComments.c_aero || state.adoptedComments.c_oil) {
+          dragLabel = "极低（顺风+民间调优）";
+        }
+
+        return {
+          cap: finalCap,
+          cooldown,
+          pushImpulse: finalPush,
+          linearDrag: finalLinearDrag,
+          baseDrag: finalBaseDrag,
+          dragLabel,
+          windAccel,
+        };
+      }
+
+      function formatTime(sec) {
+        const s = Math.floor(sec);
+        const mm = String(Math.floor(s / 60)).padStart(2, "0");
+        const ss = String(s % 60).padStart(2, "0");
+        return `${mm}:${ss}`;
+      }
+
+      function addLog(text) {
+        state.logs.unshift({ time: formatTime(state.elapsed), text });
+        if (state.logs.length > 30) state.logs.pop();
+        dom.logBox.classList.remove("hidden");
+        renderLogs();
+      }
+
+      function renderLogs() {
+        dom.logList.innerHTML = state.logs
+          .map(
+            (item) =>
+              `<div class="log-item"><span class="log-time">[${item.time}]</span>${item.text}</div>`
+          )
+          .join("");
+      }
+
+      function renderGear() {
+        const items = [];
+        if (state.hasGloves) {
+          items.push("手套：妈妈给的防磨手套（冷却大幅缩短，上限升至 10 km/h）");
+        }
+        if (state.hasBigWheels) {
+          items.push("轮组：爸爸换的大轮子与好轴承（阻力大幅下降，上限升至 20 km/h）");
+        }
+        if (state.windActive) {
+          items.push("借风：顺着 5~7 级西北风滑行（突破 25 km/h）");
+        }
+        for (const c of COMMENT_POOL) {
+          if (state.adoptedComments[c.id] && c.gearText) {
+            items.push(c.gearText);
+          }
+        }
+        if (state.adAccepted) {
+          items.push("贴纸：转一转二手回收广告贴纸（贴在靠背上，换来第一笔经费）");
+        }
+
+        if (items.length > 0) {
+          dom.gearBox.classList.remove("hidden");
+          dom.gearList.innerHTML = items.map((t) => `<li>${t}</li>`).join("");
+        } else {
+          dom.gearBox.classList.add("hidden");
+          dom.gearList.innerHTML = "";
+        }
+      }
+
+      function setUnread(tab, isUnread) {
+        if (isUnread && state.activeTab === tab && state.phoneUnlocked) {
+          state.unread[tab] = false;
+        } else {
+          state.unread[tab] = isUnread;
+        }
+        updateTabsUI();
+      }
+
+      function switchTab(tab) {
+        state.activeTab = tab;
+        state.unread[tab] = false;
+        updateTabsUI();
+      }
+
+      function updateTabsUI() {
+        const tabs = [
+          { key: "messages", btn: dom.tabMessages, badge: dom.badgeMessages, panel: dom.panelMessages },
+          { key: "news", btn: dom.tabNews, badge: dom.badgeNews, panel: dom.panelNews },
+          { key: "social", btn: dom.tabSocial, badge: dom.badgeSocial, panel: dom.panelSocial },
+          { key: "dm", btn: dom.tabDm, badge: dom.badgeDm, panel: dom.panelDm },
+        ];
+
+        for (const t of tabs) {
+          const isActive = state.activeTab === t.key;
+          t.btn.classList.toggle("active", isActive);
+          t.panel.classList.toggle("hidden", !isActive);
+          t.badge.classList.toggle("hidden", !state.unread[t.key]);
+        }
+      }
+
+      function renderMessages() {
+        dom.messagesList.innerHTML = "";
+        for (const msg of state.messages) {
+          const card = document.createElement("div");
+          card.className = "msg-card";
+
+          const header = document.createElement("div");
+          header.className = "msg-header";
+          header.innerHTML = `<span class="msg-sender">${msg.sender}</span><span>${msg.time}</span>`;
+          card.appendChild(header);
+
+          const body = document.createElement("div");
+          body.className = "msg-body";
+          body.textContent = msg.text;
+          card.appendChild(body);
+
+          if (msg.actionLabel) {
+            const actions = document.createElement("div");
+            actions.className = "msg-actions";
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn btn-small";
+            btn.disabled = Boolean(msg.done);
+            btn.textContent = msg.done ? msg.doneLabel : msg.actionLabel;
+            btn.addEventListener("click", () => {
+              if (!msg.done && msg.onAction) {
+                msg.onAction();
+              }
+            });
+            actions.appendChild(btn);
+            card.appendChild(actions);
+          }
+
+          dom.messagesList.appendChild(card);
+        }
+      }
+
+      function renderNews() {
+        dom.newsList.innerHTML = "";
+        for (const item of state.news) {
+          const card = document.createElement("div");
+          card.className = "msg-card";
+          card.innerHTML = `
+            <div class="msg-header">
+              <span class="msg-sender">${item.source}</span>
+              <span>${item.time}</span>
+            </div>
+            <div class="msg-body"><strong>${item.title}</strong></div>
+            <div class="msg-effect">${item.summary}</div>
+          `;
+          dom.newsList.appendChild(card);
+        }
+      }
+
+      function renderComments() {
+        dom.commentsList.innerHTML = "";
+        for (const c of COMMENT_POOL) {
+          if (!state.shownComments[c.id]) continue;
+          const card = document.createElement("div");
+          card.className = "msg-card";
+
+          const header = document.createElement("div");
+          header.className = "msg-header";
+          header.innerHTML = `<span class="msg-sender">${c.user}</span><span>网友评论</span>`;
+          card.appendChild(header);
+
+          const body = document.createElement("div");
+          body.className = "msg-body";
+          body.textContent = `「${c.text}」`;
+          card.appendChild(body);
+
+          if (c.adoptable) {
+            const eff = document.createElement("div");
+            eff.className = "msg-effect";
+            eff.textContent = `效果：${c.effectText}`;
+            card.appendChild(eff);
+
+            const actions = document.createElement("div");
+            actions.className = "msg-actions";
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn btn-small";
+            const adopted = Boolean(state.adoptedComments[c.id]);
+            btn.disabled = adopted;
+            btn.textContent = adopted ? c.doneLabel : c.btnLabel;
+            btn.addEventListener("click", () => adoptComment(c));
+            actions.appendChild(btn);
+            card.appendChild(actions);
+          }
+
+          dom.commentsList.appendChild(card);
+        }
+      }
+
+      function renderDms() {
+        dom.dmList.innerHTML = "";
+        for (const dm of state.dms) {
+          const card = document.createElement("div");
+          card.className = "msg-card";
+
+          const header = document.createElement("div");
+          header.className = "msg-header";
+          header.innerHTML = `<span class="msg-sender">${dm.sender}</span><span>${dm.time}</span>`;
+          card.appendChild(header);
+
+          const body = document.createElement("div");
+          body.className = "msg-body";
+          body.textContent = dm.text;
+          card.appendChild(body);
+
+          const actions = document.createElement("div");
+          actions.className = "msg-actions";
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn btn-small";
+          btn.disabled = Boolean(dm.done);
+          btn.textContent = dm.done ? dm.doneLabel : dm.actionLabel;
+          btn.addEventListener("click", () => {
+            if (!dm.done && dm.onAction) {
+              dm.onAction();
+            }
+          });
+          actions.appendChild(btn);
+          card.appendChild(actions);
+
+          dom.dmList.appendChild(card);
+        }
+      }
+
+      function adoptComment(comment) {
+        if (state.adoptedComments[comment.id]) return;
+        state.adoptedComments[comment.id] = true;
+        if (comment.apply) comment.apply(state);
+        addLog(`采纳网友建议：${comment.logText}`);
+        renderComments();
+        renderGear();
+        updateStageAndHints();
+      }
+
+      function triggerMomMessage() {
+        if (state.momMsgSent) return;
+        state.momMsgSent = true;
+        state.phoneUnlocked = true;
+
+        dom.app.classList.remove("single-column");
+        dom.phoneColumn.classList.remove("hidden");
+        dom.statusMetrics.classList.remove("hidden");
+
+        const msg = {
+          id: "mom_gloves",
+          sender: "妈妈",
+          time: formatTime(state.elapsed),
+          text: "「戴上手套吧，一直光着手推轮椅会受伤的。」",
+          actionLabel: "戴上手套",
+          doneLabel: "已戴上手套",
+          done: false,
+          onAction() {
+            msg.done = true;
+            state.hasGloves = true;
+            state.cooldownRemaining = 0;
+            addLog("戴上了妈妈给的手套。手掌不再发烫，推轮速度变顺滑了！");
+            renderMessages();
+            renderGear();
+            updateStageAndHints();
+          },
+        };
+        state.messages.push(msg);
+        renderMessages();
+        switchTab("messages");
+        addLog("手机震了一下：妈妈发来一条新消息。");
+        updateStageAndHints();
+      }
+
+      function triggerDadMessage() {
+        if (state.dadMsgSent) return;
+        state.dadMsgSent = true;
+
+        const msg = {
+          id: "dad_wheels",
+          sender: "爸爸",
+          time: formatTime(state.elapsed),
+          text: "「我给你的轮椅换了更大的轮子和更好的轴承，这样你推起来的阻力会小。」",
+          actionLabel: "换上大轮和轴承",
+          doneLabel: "已更换轮组",
+          done: false,
+          onAction() {
+            msg.done = true;
+            state.hasBigWheels = true;
+            addLog("换上了更大的轮子和好轴承！推一下能滑出老远，阻力大幅下降。");
+            renderMessages();
+            renderGear();
+            updateStageAndHints();
+          },
+        };
+        state.messages.push(msg);
+        renderMessages();
+        setUnread("messages", true);
+        addLog("手机新消息：爸爸发来一条消息。");
+        updateStageAndHints();
+      }
+
+      function triggerWeatherPush() {
+        if (state.windUnlocked) return;
+        state.windUnlocked = true;
+        dom.weatherPush.classList.remove("hidden");
+        addLog("手机弹出【天气推送】：今日西北风 5 级，阵风 7 级。");
+        updateStageAndHints();
+      }
+
+      function activateWind() {
+        if (state.windActive) return;
+        state.windActive = true;
+        dom.useWindBtn.disabled = true;
+        dom.useWindBtn.textContent = "正在借风滑行";
+        dom.windStatus.classList.remove("hidden");
+        state.speed = Math.max(state.speed, 18.0);
+        addLog("掉转方向顺着西北风滑行！风从背后推着你一路加速。");
+        renderGear();
+        updateStageAndHints();
+      }
+
+      function triggerMilestone25() {
+        if (state.milestone25Unlocked) return;
+        state.milestone25Unlocked = true;
+
+        dom.hypeCell.classList.remove("hidden");
+        state.hype = Math.max(state.hype, 15);
+        state.fans = 1;
+
+        dom.tabNews.classList.remove("hidden");
+        dom.tabSocial.classList.remove("hidden");
+        setUnread("news", true);
+        setUnread("social", true);
+
+        state.news.unshift({
+          source: "同城快讯",
+          time: formatTime(state.elapsed),
+          title: "666这个小孩的轮椅都比新国标快",
+          summary: "今日午后，多位市民在主干道非机动车道拍到一名轮椅男孩借着大风一路超车电动车，实测时速突破 25 km/h 新国标红线。",
+        });
+        renderNews();
+
+        addLog("突破 25 km/h！超越新国标电动车限速！网页解锁【热度】，手机新增【新闻】与【社交媒体】。");
+        addLog("社交媒体迎来了你的第 1 个粉丝。");
+
+        state.commentsUnlocked = true;
+        state.commentsUnlockTime = state.elapsed;
+        dom.commentsSection.classList.remove("hidden");
+        dom.commentsLockedTip.classList.add("hidden");
+
+        updateStageAndHints();
+      }
+
+      function triggerMilestone30() {
+        if (state.milestone30Unlocked) return;
+        state.milestone30Unlocked = true;
+
+        dom.tabDm.classList.remove("hidden");
+        setUnread("dm", true);
+
+        state.news.unshift({
+          source: "热点快讯",
+          time: formatTime(state.elapsed),
+          title: "网友在线支招奏效！轮椅男孩时速突破 30 km/h",
+          summary: "在采纳了脱书包、俯身破风甚至“轮毂滴香油”等民间建议后，该轮椅实测速度再创新高，引发全网围观。",
+        });
+        renderNews();
+        setUnread("news", true);
+
+        const dm = {
+          id: "dm_secondhand",
+          sender: "转一转二手平台（商务合作）",
+          time: formatTime(state.elapsed),
+          text: "「同学你好！看到你轮椅超新国标的视频火了！我们是【转一转】二手交易平台，想邀请你担任同城推广大使——只要在轮椅靠背贴上我们的广告贴纸，我们立刻打款 ¥500 作为你的第一笔改装经费！」",
+          actionLabel: "接受代言（获得 ¥500）",
+          doneLabel: "已接受代言（资金已到账）",
+          done: false,
+          onAction() {
+            dm.done = true;
+            state.adAccepted = true;
+            state.funds += 500;
+            dom.fundsCell.classList.remove("hidden");
+            dom.milestoneBanner.classList.remove("hidden");
+            addLog("接下了【转一转】二手平台的广告代言，网页解锁【资金】，第一笔经费 ¥500 到账！");
+            addLog("速度 → 热度 → 资金 → 改装的核心经济闭环已正式成型。");
+            renderDms();
+            renderGear();
+            updateStageAndHints();
+          },
+        };
+        state.dms.push(dm);
+        renderDms();
+
+        addLog("突破 30 km/h！手机收到一条【私信】：某二手平台发来广告代言邀请！");
+        updateStageAndHints();
+      }
+
+      function handlePush() {
+        if (state.cooldownRemaining > 0) return;
+
+        const p = getPhysicsParams();
+        const hitCapThisPush = state.speed + p.pushImpulse >= p.cap - 0.01;
+
+        state.speed = Math.min(p.cap, state.speed + p.pushImpulse);
+        state.cooldownRemaining = p.cooldown;
+
+        if (state.speed > state.peakSpeed) {
+          state.peakSpeed = state.speed;
+        }
+
+        if (!state.hasGloves && hitCapThisPush) {
+          state.hitCap5Clicks += 1;
+          if (state.hitCap5Clicks === 1) {
+            addLog("手掌被橡胶圈磨得生疼，光着手怎么推都卡死在 5.0 km/h。");
+          }
+        }
+
+        if (state.milestone25Unlocked && state.speed > 18) {
+          state.hype += 0.8;
+        }
+      }
+
+      function updateStageAndHints() {
+        const p = getPhysicsParams();
+        dom.capValue.textContent = p.cap.toFixed(1);
+        dom.cdValue.textContent = p.cooldown.toFixed(2);
+        dom.dragValue.textContent = p.dragLabel;
+
+        if (!state.hasGloves) {
+          dom.stageIndicator.textContent = "阶段：0 → 5 km/h（徒手推轮）";
+          if (state.momMsgSent) {
+            dom.pushHint.textContent = "手掌太疼了，看看手机里妈妈发的消息。";
+          } else if (state.speed >= 4.9) {
+            dom.pushHint.textContent = "光着手推太吃力，速度卡死在 5.0 km/h 了。";
+          } else {
+            dom.pushHint.textContent = "按按钮或空格键推动轮圈。";
+          }
+          return;
+        }
+
+        if (!state.hasBigWheels) {
+          dom.stageIndicator.textContent = "阶段：5 → 10 km/h（戴上手套）";
+          if (state.dadMsgSent) {
+            dom.pushHint.textContent = "10.0 km/h 到顶了，看看手机里爸爸发的新消息。";
+          } else if (state.speed >= 9.9) {
+            dom.pushHint.textContent = "轮子和轴承阻力太大，卡在 10.0 km/h 上不去了。";
+          } else {
+            dom.pushHint.textContent = "戴上手套后冷却变短了，继续推到 10 km/h！";
+          }
+          return;
+        }
+
+        if (!state.windActive) {
+          dom.stageIndicator.textContent = "阶段：10 → 20 km/h（大轮与好轴承）";
+          if (state.windUnlocked) {
+            dom.pushHint.textContent = "手机弹出了天气推送，试试点击【借风加速】！";
+          } else if (state.speed >= 19.8) {
+            dom.pushHint.textContent = "单靠双臂推到 20.0 km/h 已经是极限了。";
+          } else {
+            dom.pushHint.textContent = "阻力小了很多！继续加速冲向 20 km/h。";
+          }
+          return;
+        }
+
+        if (!state.milestone25Unlocked) {
+          dom.stageIndicator.textContent = "阶段：20 → 25 km/h（借风突破新国标）";
+          dom.pushHint.textContent = "顺风助推中！配合推轮椅冲破 25 km/h 新国标红线！";
+          return;
+        }
+
+        if (!state.milestone30Unlocked) {
+          dom.stageIndicator.textContent = "阶段：25 → 30 km/h（社交媒体与听劝改装）";
+          const adoptedCount = Object.keys(state.adoptedComments).length;
+          if (adoptedCount < 3) {
+            dom.pushHint.textContent = "打开手机【社交媒体】看看评论区，采纳网友点子冲破 30 km/h！";
+          } else {
+            dom.pushHint.textContent = "民间改装就位！全力推轮椅冲破 30.0 km/h！";
+          }
+          return;
+        }
+
+        if (!state.adAccepted) {
+          dom.stageIndicator.textContent = "阶段：30 km/h 节点（查收商业私信）";
+          dom.pushHint.textContent = "已突破 30 km/h！打开手机【私信】查看二手平台广告合作。";
+          return;
+        }
+
+        dom.stageIndicator.textContent = "阶段完成：核心闭环（速度 → 热度 → 资金）已成型";
+        dom.pushHint.textContent = "已接下第一单代言！继续滑行可维持热度与流量分成。";
+      }
+
+      function tick(now) {
+        const dt = Math.min(0.1, (now - lastTimestamp) / 1000);
+        lastTimestamp = now;
+        state.elapsed += dt;
+
+        const p = getPhysicsParams();
+
+        if (state.cooldownRemaining > 0) {
+          state.cooldownRemaining = Math.max(0, state.cooldownRemaining - dt);
+        }
+
+        if (state.windActive) {
+          state.speed += p.windAccel * dt;
+        }
+
+        if (state.speed > 0) {
+          const decel = p.baseDrag + state.speed * p.linearDrag;
+          state.speed = Math.max(0, state.speed - decel * dt);
+        }
+
+        if (state.speed > p.cap) {
+          state.speed = p.cap;
+        }
+
+        if (state.speed > state.peakSpeed) {
+          state.peakSpeed = state.speed;
+        }
+
+        if (!state.momMsgSent && state.peakSpeed >= 4.95) {
+          state.capHitTimer5 += dt;
+          if (state.capHitTimer5 >= 1.4 || state.hitCap5Clicks >= 2) {
+            triggerMomMessage();
+          }
+        }
+
+        if (state.hasGloves && !state.dadMsgSent && state.peakSpeed >= 9.95) {
+          state.capHitTimer10 += dt;
+          if (state.capHitTimer10 >= 1.1) {
+            triggerDadMessage();
+          }
+        }
+
+        if (state.hasBigWheels && !state.windUnlocked && state.peakSpeed >= 19.9) {
+          state.capHitTimer20 += dt;
+          if (state.capHitTimer20 >= 1.1) {
+            triggerWeatherPush();
+          }
+        }
+
+        if (state.windActive && !state.milestone25Unlocked && state.speed >= 25.0) {
+          triggerMilestone25();
+        }
+
+        if (state.milestone25Unlocked && !state.milestone30Unlocked && state.speed >= 30.0) {
+          triggerMilestone30();
+        }
+
+        if (state.commentsUnlocked && state.commentsUnlockTime !== null) {
+          const sinceUnlock = state.elapsed - state.commentsUnlockTime;
+          let changed = false;
+          for (const c of COMMENT_POOL) {
+            if (!state.shownComments[c.id] && sinceUnlock >= c.delayAfterUnlock) {
+              state.shownComments[c.id] = true;
+              changed = true;
+            }
+          }
+          if (changed) {
+            renderComments();
+            setUnread("social", true);
+          }
+        }
+
+        if (state.milestone25Unlocked) {
+          if (state.speed >= 22) {
+            const speedFactor = (state.speed - 20) * 0.9;
+            state.hype += speedFactor * dt;
+          } else if (state.hype > 10) {
+            state.hype = Math.max(10, state.hype - 0.6 * dt);
+          }
+
+          const targetFans = Math.max(1, Math.floor(1 + state.hype * 0.45));
+          if (targetFans > state.fans) {
+            state.fans = targetFans;
+          }
+          state.views = Math.max(state.views, Math.floor(12 + state.hype * 18));
+          state.likes = Math.max(state.likes, Math.floor(1 + state.hype * 1.9));
+
+          if (state.adAccepted && state.speed >= 20) {
+            state.funds += state.hype * 0.004 * dt;
+          }
+        }
+
+        renderFrame();
+        requestAnimationFrame(tick);
+      }
+
+      function renderFrame() {
+        dom.speedValue.textContent = state.speed.toFixed(1);
+
+        if (state.milestone25Unlocked) {
+          dom.hypeValue.textContent = Math.floor(state.hype).toLocaleString("zh-CN");
+          dom.fansValue.textContent = state.fans.toLocaleString("zh-CN");
+          dom.viewsValue.textContent = state.views.toLocaleString("zh-CN");
+          dom.likesValue.textContent = state.likes.toLocaleString("zh-CN");
+        }
+
+        if (state.adAccepted) {
+          dom.fundsValue.textContent = Math.floor(state.funds).toLocaleString("zh-CN");
+        }
+
+        if (state.cooldownRemaining > 0) {
+          dom.pushBtn.disabled = true;
+          dom.pushBtn.textContent = `推轮椅（冷却 ${state.cooldownRemaining.toFixed(1)}s）`;
+        } else {
+          dom.pushBtn.disabled = false;
+          dom.pushBtn.textContent = "推轮椅";
+        }
+
+        updateStageAndHints();
+      }
+
+      function resetGame() {
+        state = createInitialState();
+
+        dom.app.classList.add("single-column");
+        dom.phoneColumn.classList.add("hidden");
+        dom.hypeCell.classList.add("hidden");
+        dom.fundsCell.classList.add("hidden");
+        dom.statusMetrics.classList.add("hidden");
+        dom.windStatus.classList.add("hidden");
+        dom.gearBox.classList.add("hidden");
+        dom.logBox.classList.add("hidden");
+        dom.milestoneBanner.classList.add("hidden");
+
+        dom.weatherPush.classList.add("hidden");
+        dom.useWindBtn.disabled = false;
+        dom.useWindBtn.textContent = "借风加速";
+
+        dom.tabNews.classList.add("hidden");
+        dom.tabSocial.classList.add("hidden");
+        dom.tabDm.classList.add("hidden");
+
+        dom.commentsSection.classList.add("hidden");
+        dom.commentsLockedTip.classList.remove("hidden");
+
+        dom.messagesList.innerHTML = "";
+        dom.newsList.innerHTML = "";
+        dom.commentsList.innerHTML = "";
+        dom.dmList.innerHTML = "";
+        dom.logList.innerHTML = "";
+        dom.gearList.innerHTML = "";
+
+        switchTab("messages");
+        renderFrame();
+      }
+
+      dom.pushBtn.addEventListener("click", handlePush);
+      dom.useWindBtn.addEventListener("click", activateWind);
+      dom.resetBtn.addEventListener("click", resetGame);
+
+      [dom.tabMessages, dom.tabNews, dom.tabSocial, dom.tabDm].forEach((btn) => {
+        btn.addEventListener("click", () => {
+          switchTab(btn.dataset.tab);
+        });
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "Space" && !e.repeat) {
+          if (document.activeElement && document.activeElement.tagName === "BUTTON") {
+            document.activeElement.blur();
+          }
+          e.preventDefault();
+          handlePush();
+        }
+      });
+
+      resetGame();
+      requestAnimationFrame((t) => {
+        lastTimestamp = t;
+        requestAnimationFrame(tick);
+      });
+    })();
+  </script>
+</body>
+</html>
