@@ -11,9 +11,9 @@ window.SITE_DATA = {
   // 1. 个人档案与状态
   profile: {
     name: "王_疏寒",
-    handle: "/ Tuotuouem",
+    handle: "/ Tuotuo6uem",
     eyebrow: "CLINICAL PHARMACY × SUBURBAN FILM",
-    bio: "白天在临床药学里校准剂量与循证逻辑，黄昏沿着远郊公路拧开油门。用尼康留住少言的风景，靠三星全家桶维持日常秩序；下雨时在 Switch 里躲一会儿，眼下正安静地学习与 AI 共处。",
+    bio: "眼下正安静地学习与 AI 共处。",
     avatarWhisper: "远郊野子 · 话不多，但都在镜头和路上。",
     // 点击顶部状态胶囊可循环切换
     statuses: [
@@ -229,74 +229,50 @@ window.SITE_DATA = {
     ]
   },
 
-  // 6. 远郊骑行路线 & Switch 游戏
+  // 6. 骑行足迹 & 游戏清单
   rideRoutes: [
     {
-      id: "west-ridge",
-      name: "西山盘山环线",
-      distance: "68 km",
-      elevation: "+480 m",
-      bestTime: "日落前 1.5h",
-      peakLabel: "MAX 620M",
-      note: "弯道节奏舒服、车少林密，垭口处能拍到很干净的山谷层次，适合秋冬季慢骑。",
-      // SVG 420x130 坐标点（仅作海拔起伏视觉示意）
+      id: "xuzhou-suzhou",
+      name: "徐州 → 苏州",
+      distance: "500 km+",
+      stat2Label: "起止",
+      elevation: "徐州 → 苏州",
+      stat3Label: "类型",
+      bestTime: "跨城摩旅",
+      peakLabel: "XZ → SZ · 500KM+",
+      note: "从苏北一路向南拧开油门，穿过绵长国道、跨江路段与江南水网，五百多公里只剩风声和慢慢变换的天色。",
+      // SVG 420x130 坐标点（苏北平原至江南丘陵/跨江起伏示意）
       points: [
-        [0, 110], [45, 102], [95, 86], [155, 62],
-        [215, 32], [268, 44], [325, 76], [375, 95], [420, 104]
-      ]
-    },
-    {
-      id: "reservoir",
-      name: "水库环湖暮色线",
-      distance: "44 km",
-      elevation: "+165 m",
-      bestTime: "阴天 / 蓝调时刻",
-      peakLabel: "MAX 240M",
-      note: "几乎没有爬坡压力，沿途松林与水面交替出现，顺手带上 40mm 定焦随时停路边捏几张。",
-      points: [
-        [0, 104], [55, 96], [115, 92], [180, 82],
-        [240, 86], [305, 72], [360, 88], [420, 96]
-      ]
-    },
-    {
-      id: "bamboo-valley",
-      name: "远郊林场轻穿越",
-      distance: "92 km",
-      elevation: "+640 m",
-      bestTime: "雨后晴朗清晨",
-      peakLabel: "MAX 790M",
-      note: "越往深处手机信号越弱，反而最踏实。山顶风大，记得在边包里多塞一件防风内胆。",
-      points: [
-        [0, 114], [50, 98], [105, 74], [150, 80],
-        [210, 48], [275, 22], [335, 58], [385, 84], [420, 102]
+        [0, 96], [52, 92], [105, 88], [160, 94],
+        [215, 76], [265, 84], [320, 70], [372, 86], [420, 92]
       ]
     }
   ],
 
   switchGames: [
     {
+      title: "战地 5",
+      status: "摸鱼玩家",
+      hours: "PC",
+      note: "不卷战绩不抢点，随缘架枪看风景，主打一个战场摸鱼。"
+    },
+    {
+      title: "都市：天际线",
+      status: "慢节奏造城",
+      hours: "PC",
+      note: "默默修路、治堵车、看整座城市自己运转，安静又解压。"
+    },
+    {
       title: "塞尔达传说：王国之泪",
       status: "常驻卡带",
-      hours: "180h+",
+      hours: "Switch",
       note: "在海拉鲁远郊逛风景、拼载具，本质上和现实里跑山差不多。"
     },
     {
-      title: "怪物猎人：崛起",
-      status: "偶尔开机",
-      hours: "95h",
-      note: "下班放空大脑打两把单人狩猎，不用开麦，干净利落。"
-    },
-    {
-      title: "星露谷物语",
-      status: "雨天限定",
-      hours: "60h+",
-      note: "下雨没法骑车的夜晚，听着像素雨声种田钓鱼刚刚好。"
-    },
-    {
-      title: "空洞骑士",
-      status: "慢节奏推进",
-      hours: "40h",
-      note: "清冷克制的美术与音乐，非常对胃口。"
+      title: "土豆兄弟",
+      status: "解压刷刷刷",
+      hours: "PC · Switch",
+      note: "放空脑子刷刷刷很爽，下班后最省心的精神止痛片。"
     }
   ],
 
@@ -306,29 +282,33 @@ window.SITE_DATA = {
     links: [
       {
         name: "GitHub",
-        handle: "@tuotuo6uem",
+        handle: "@Tuotuo6uem",
         action: "访问 ↗",
         type: "link",
-        url: "https://github.com/tuotuo6uem"
+        url: "https://github.com/Tuotuo6uem"
       },
       {
-        name: "电子邮箱（示例）",
-        handle: "tuotuouem@example.com",
+        name: "电子邮箱",
+        handle: "tuotuo6uem@gmail.com",
         action: "复制",
         type: "copy",
-        value: "tuotuouem@example.com"
+        copyLabel: "邮箱",
+        value: "tuotuo6uem@gmail.com"
       },
       {
-        name: "图虫 / 摄影相册（待填）",
-        handle: "Nikon Suburban Roll",
-        action: "待配置",
-        type: "placeholder"
+        name: "抖音",
+        handle: "tuotuo6uem",
+        action: "复制",
+        type: "copy",
+        copyLabel: "抖音号",
+        value: "tuotuo6uem"
       },
       {
-        name: "B站 / 小红书（待填）",
-        handle: "王_疏寒",
-        action: "待配置",
-        type: "placeholder"
+        name: "X",
+        handle: "@Tuotuo6uem",
+        action: "访问 ↗",
+        type: "link",
+        url: "https://x.com/Tuotuo6uem"
       }
     ]
   }

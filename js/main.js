@@ -1,5 +1,5 @@
 /**
- * 王_疏寒 · Tuotuouem — 主交互与渲染脚本
+ * 王_疏寒 · Tuotuo6uem — 主交互与渲染脚本
  * 纯原生 JavaScript，无任何外部依赖
  */
 (function () {
@@ -415,8 +415,8 @@
 
       metaGrid.innerHTML = `
         <div class="route-stat"><span>里程</span><strong>${r.distance}</strong></div>
-        <div class="route-stat"><span>累计爬升</span><strong>${r.elevation}</strong></div>
-        <div class="route-stat"><span>推荐时段</span><strong>${r.bestTime}</strong></div>
+        <div class="route-stat"><span>${r.stat2Label || "累计爬升"}</span><strong>${r.elevation}</strong></div>
+        <div class="route-stat"><span>${r.stat3Label || "推荐时段"}</span><strong>${r.bestTime}</strong></div>
       `;
       noteEl.textContent = r.note;
 
@@ -495,13 +495,14 @@
       btn.addEventListener("click", () => {
         const item = data.contact.links[Number(btn.dataset.socialIdx)];
         if (item.type === "copy") {
+          const label = item.copyLabel || item.name;
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard
               .writeText(item.value)
-              .then(() => showToast(`已复制邮箱：${item.value}`))
-              .catch(() => showToast(`邮箱地址：${item.value}`));
+              .then(() => showToast(`已复制${label}：${item.value}`))
+              .catch(() => showToast(`${label}：${item.value}`));
           } else {
-            showToast(`邮箱地址：${item.value}`);
+            showToast(`${label}：${item.value}`);
           }
         } else {
           showToast("可在 js/site-data.js 中填入你的主页链接");
