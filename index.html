@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>王_疏寒 · Tuotuouem — 远郊胶片与个体档案</title>
+    <meta
+      name="description"
+      content="王_疏寒 (Tuotuouem) 的个人主页：临床药学、摩托骑行、尼康摄影、三星全家桶、Switch 与 AI 学习实验室。"
+    />
+    <link rel="icon" type="image/png" href="./assets/avatar.png" />
+    <!-- 可选网络字体：在线时加载衬线与等宽字体，离线自动平滑回退到系统字体 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body>
+    <!-- 极轻胶片颗粒质感层 -->
+    <div class="film-grain" aria-hidden="true"></div>
+
+    <!-- 顶部粘性导航 -->
+    <header class="site-header" id="top">
+      <div class="container header-inner">
+        <a href="#top" class="brand" aria-label="返回顶部">
+          <span class="brand-rx" aria-hidden="true">℞</span>
+          <span class="brand-text">
+            <strong>王_疏寒</strong>
+            <span class="brand-id">Tuotuouem</span>
+          </span>
+        </a>
+
+        <nav class="site-nav" aria-label="主导航">
+          <a href="#profile" class="nav-link active">档案</a>
+          <a href="#gear" class="nav-link">装备库</a>
+          <a href="#gallery" class="nav-link">胶片墙</a>
+          <a href="#ai-lab" class="nav-link">AI 实验室</a>
+          <a href="#life" class="nav-link">足迹与游戏</a>
+          <a href="#contact" class="nav-link">联系</a>
+        </nav>
+
+        <div class="header-actions">
+          <span class="live-clock" id="liveClock" title="本地时间">--:--</span>
+          <button
+            type="button"
+            class="theme-toggle"
+            id="themeToggle"
+            aria-label="切换日间胶片与夜骑暗房模式"
+            title="切换日间胶片 / 夜骑暗房模式"
+          >
+            <span class="theme-icon" id="themeIcon" aria-hidden="true"></span>
+            <span class="theme-label" id="themeLabel">暗房</span>
+          </button>
+          <button
+            type="button"
+            class="mobile-menu-btn"
+            id="mobileMenuBtn"
+            aria-label="打开导航菜单"
+            aria-expanded="false"
+          >
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 移动端抽屉导航 -->
+      <div class="mobile-nav" id="mobileNav" hidden>
+        <a href="#profile" class="mobile-nav-link">档案</a>
+        <a href="#gear" class="mobile-nav-link">装备库 / EDC</a>
+        <a href="#gallery" class="mobile-nav-link">尼康胶片墙</a>
+        <a href="#ai-lab" class="mobile-nav-link">AI 学习实验室</a>
+        <a href="#life" class="mobile-nav-link">骑行足迹 & Switch</a>
+        <a href="#contact" class="mobile-nav-link">保持安静 · 联系</a>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <!-- ==================== 1. 个人名片与实时状态卡 ==================== -->
+      <section class="section hero-section" id="profile" aria-label="个人名片">
+        <div class="hero-bento">
+          <!-- 左主卡：人设与标签 -->
+          <article class="card hero-identity reveal">
+            <div class="card-meta-row">
+              <span class="mono-tag">ARCHIVE // 远郊野子 · 不善言语</span>
+              <button
+                type="button"
+                class="status-pill"
+                id="statusPill"
+                title="点击切换当前状态"
+              >
+                <span class="status-dot" aria-hidden="true"></span>
+                <span id="statusText">远郊信号微弱 · 骑行待命</span>
+              </button>
+            </div>
+
+            <div class="hero-headline">
+              <p class="hero-eyebrow" id="heroEyebrow">CLINICAL PHARMACY × SUBURBAN FILM</p>
+              <h1 class="hero-title">
+                <span id="heroName">王_疏寒</span>
+                <span class="hero-handle" id="heroHandle">/ Tuotuouem</span>
+              </h1>
+              <p class="hero-bio" id="heroBio"></p>
+            </div>
+
+            <div class="trait-list" id="traitList" aria-label="个人属性标签"></div>
+
+            <div class="hero-cta-row">
+              <a href="#gallery" class="btn btn-primary">
+                <span>翻看胶片墙</span>
+                <span class="btn-arrow" aria-hidden="true">↓</span>
+              </a>
+              <a href="#gear" class="btn btn-secondary">查看装备清单</a>
+            </div>
+          </article>
+
+          <!-- 右上卡：新头像取景器卡片 -->
+          <aside class="card avatar-card reveal" id="avatarCard">
+            <div class="viewfinder-corner tl" aria-hidden="true"></div>
+            <div class="viewfinder-corner tr" aria-hidden="true"></div>
+            <div class="viewfinder-corner bl" aria-hidden="true"></div>
+            <div class="viewfinder-corner br" aria-hidden="true"></div>
+
+            <div class="avatar-stage">
+              <div class="avatar-halo" aria-hidden="true"></div>
+              <img
+                src="./assets/avatar.png"
+                alt="王_疏寒的个人 3D 头像"
+                class="avatar-img"
+                id="avatarImg"
+                width="320"
+                height="320"
+              />
+            </div>
+
+            <div class="avatar-caption">
+              <p class="avatar-whisper" id="avatarWhisper">话不多，但都在镜头和路上。</p>
+              <div class="viewfinder-hud mono-tag" aria-hidden="true">
+                <span>AF-S</span>
+                <span class="hud-dot">●</span>
+                <span>f/2.0</span>
+                <span>1/250s</span>
+                <span>ISO 200</span>
+              </div>
+            </div>
+          </aside>
+
+          <!-- 右下三格：个体微档案 -->
+          <div class="hero-metrics reveal" id="heroMetrics" aria-label="核心定位"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. 装备库 / EDC ==================== -->
+      <section class="section reveal" id="gear" aria-labelledby="gearHeading">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker mono-tag">01 // EVERYDAY CARRY & HARDWARE</p>
+            <h2 class="section-title" id="gearHeading">装备库 / EDC</h2>
+          </div>
+          <p class="section-desc">
+            少言的人往往更挑顺手的工具。从跨骑座驾、光学镜头到三星生态，各司其职。
+          </p>
+        </div>
+
+        <!-- 三星全家桶生态联动状态条 -->
+        <div class="ecosystem-bar card" id="ecosystemBar" aria-label="三星生态互联"></div>
+
+        <!-- 分类筛选 -->
+        <div class="filter-bar" id="gearFilters" role="tablist" aria-label="装备分类筛选"></div>
+
+        <!-- 装备卡片网格 -->
+        <div class="gear-grid" id="gearGrid"></div>
+      </section>
+
+      <!-- ==================== 3. 尼康胶片摄影墙 ==================== -->
+      <section class="section reveal" id="gallery" aria-labelledby="galleryHeading">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker mono-tag">02 // NIKON ROLL · SUBURBAN FIELD NOTES</p>
+            <h2 class="section-title" id="galleryHeading">远郊胶片墙</h2>
+          </div>
+          <div class="gallery-controls">
+            <span class="mono-tag film-roll-badge">ROLL #04 · 35MM TONE</span>
+            <button
+              type="button"
+              class="exif-toggle-btn active"
+              id="exifToggleBtn"
+              aria-pressed="true"
+            >
+              EXIF 参数：开
+            </button>
+          </div>
+        </div>
+
+        <div class="gallery-grid" id="galleryGrid"></div>
+      </section>
+
+      <!-- ==================== 4. AI 学习实验室 ==================== -->
+      <section class="section reveal" id="ai-lab" aria-labelledby="aiLabHeading">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker mono-tag">03 // RX × AI LEARNING NOTEBOOK</p>
+            <h2 class="section-title" id="aiLabHeading">AI 学习实验室</h2>
+          </div>
+          <p class="section-desc">
+            像做临床实验一样记录折腾过程——不追风口，只留真正能帮上忙的工具与方法。
+          </p>
+        </div>
+
+        <div class="lab-layout">
+          <!-- 左：学习路线与进度 -->
+          <div class="card lab-tracks-card">
+            <div class="subcard-head">
+              <span class="mono-tag">DOSAGE // 当前研习方向</span>
+              <span class="lab-badge">持续更新</span>
+            </div>
+            <div class="lab-tracks" id="labTracks"></div>
+          </div>
+
+          <!-- 右：实验日志卡片 -->
+          <div class="lab-logs-wrap">
+            <div class="filter-bar compact" id="labFilters" role="tablist" aria-label="实验笔记筛选"></div>
+            <div class="lab-logs-grid" id="labLogsGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. 骑行足迹 & Switch 游戏 ==================== -->
+      <section class="section reveal" id="life" aria-labelledby="lifeHeading">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker mono-tag">04 // SUBURBAN ROUTES & HANDHELD ESCAPE</p>
+            <h2 class="section-title" id="lifeHeading">远郊骑行 & Switch 避难所</h2>
+          </div>
+          <p class="section-desc">
+            天气好的时候往山里和湖边跑；下雨或者不想说话的夜晚，开机进海拉鲁。
+          </p>
+        </div>
+
+        <div class="life-split">
+          <!-- 左：骑行路线与交互式海拔剖面图 -->
+          <article class="card routes-card">
+            <div class="subcard-head">
+              <span class="mono-tag">ODO // 远郊路线图谱</span>
+              <span class="mono-tag route-weather">风速宜骑</span>
+            </div>
+
+            <div class="route-tabs" id="routeTabs" role="tablist" aria-label="骑行路线选择"></div>
+
+            <div class="route-detail" id="routeDetail">
+              <div class="elevation-stage">
+                <svg
+                  class="elevation-svg"
+                  id="elevationSvg"
+                  viewBox="0 0 420 130"
+                  preserveAspectRatio="none"
+                  aria-label="路线海拔曲线示意"
+                >
+                  <defs>
+                    <linearGradient id="elevFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="currentColor" stop-opacity="0.28" />
+                      <stop offset="100%" stop-color="currentColor" stop-opacity="0.02" />
+                    </linearGradient>
+                  </defs>
+                  <g class="elev-grid" aria-hidden="true">
+                    <line x1="0" y1="32" x2="420" y2="32" />
+                    <line x1="0" y1="68" x2="420" y2="68" />
+                    <line x1="0" y1="104" x2="420" y2="104" />
+                  </g>
+                  <path id="elevAreaPath" fill="url(#elevFill)" d="" />
+                  <path
+                    id="elevLinePath"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d=""
+                  />
+                </svg>
+                <span class="elev-peak mono-tag" id="elevPeakLabel">MAX --M</span>
+              </div>
+
+              <div class="route-meta-grid" id="routeMetaGrid"></div>
+              <p class="route-note" id="routeNote"></p>
+            </div>
+          </article>
+
+          <!-- 右：Switch 掌机游戏架 -->
+          <article class="card switch-card">
+            <div class="subcard-head">
+              <span class="mono-tag">NINTENDO SWITCH // 在玩卡带</span>
+              <span class="switch-joy-dots" aria-hidden="true">
+                <i class="joy-l"></i>
+                <i class="joy-r"></i>
+              </span>
+            </div>
+
+            <div class="switch-list" id="switchList"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== 6. 低调社交与联系方式 ==================== -->
+      <section class="section reveal" id="contact" aria-labelledby="contactHeading">
+        <div class="card contact-card">
+          <div class="contact-intro">
+            <p class="section-kicker mono-tag">05 // LOW-NOISE FREQUENCY</p>
+            <h2 class="section-title" id="contactHeading">保持安静，偶尔联络</h2>
+            <p class="contact-copy" id="contactCopy"></p>
+          </div>
+
+          <div class="social-grid" id="socialGrid"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p class="footer-copy">
+          © <span id="footerYear">2026</span> 王_疏寒 · Tuotuouem
+          <span class="footer-sep">/</span>
+          远郊胶片与个体档案
+        </p>
+        <div class="footer-links">
+          <a href="./Hello.html" class="footer-relic" title="保留的早期练习页面">
+            旧版雏形 (Hello.html) ↗
+          </a>
+          <a href="#top" class="footer-top">回到顶部 ↑</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- 观片灯箱 Modal -->
+    <div
+      class="lightbox"
+      id="lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="lightboxTitle"
+      hidden
+    >
+      <div class="lightbox-backdrop" id="lightboxBackdrop"></div>
+      <div class="lightbox-panel">
+        <button type="button" class="lightbox-close" id="lightboxClose" aria-label="关闭灯箱">
+          ✕
+        </button>
+        <button type="button" class="lightbox-nav prev" id="lightboxPrev" aria-label="上一张">
+          ‹
+        </button>
+        <button type="button" class="lightbox-nav next" id="lightboxNext" aria-label="下一张">
+          ›
+        </button>
+
+        <figure class="lightbox-figure">
+          <div class="lightbox-img-wrap">
+            <img id="lightboxImg" src="" alt="" />
+          </div>
+          <figcaption class="lightbox-meta">
+            <div class="lightbox-meta-main">
+              <span class="mono-tag" id="lightboxFrame">EXP 01</span>
+              <h3 id="lightboxTitle"></h3>
+              <p id="lightboxStory"></p>
+            </div>
+            <div class="lightbox-exif-bar mono-tag" id="lightboxExif"></div>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <!-- 轻提示 Toast -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <!-- 纯本地脚本加载（无 ESM 跨域限制，双击 index.html 与 GitHub Pages 均可直接运行） -->
+    <script src="./js/site-data.js"></script>
+    <script src="./js/main.js"></script>
+  </body>
+</html>
