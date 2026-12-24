@@ -675,6 +675,23 @@ body {
   gap: 6px;
 }
 
+/* 已采纳/已处理的私信与手机消息置灰弱化 */
+.msg-card.is-done {
+  border-color: #999999;
+  color: #777777;
+  background: #f7f7f7;
+}
+
+.msg-card.is-done .msg-header {
+  border-bottom-color: #bbbbbb;
+}
+
+.msg-card.is-done .btn:disabled {
+  border-color: #aaaaaa;
+  color: #888888;
+  background: #f7f7f7;
+}
+
 .msg-header {
   display: flex;
   justify-content: space-between;
@@ -1417,6 +1434,12 @@ body {
       apply(s) {
         s.flags.controllerType = "lande";
         removeExclusiveSiblings("controller_choice", "lande_controller");
+        const tqDm = s.dms.find((d) => d.id === "dm_tongqian");
+        if (tqDm && !tqDm.done) {
+          tqDm.done = true;
+          tqDm.doneLabel = "已选正规蓝德控";
+          renderDms();
+        }
       },
     },
     rebuild_legit_kit: {
@@ -2035,6 +2058,11 @@ body {
         wall372: 0,
       },
 
+      // 撞墙确认计数器（必须顶到当前上限后再多点几下 / 多按几秒才给新灵感）
+      capPushHits: 0,
+      capHoldSec: 0,
+      wobbleSeenSec: 0,
+
       commentFeed: [],
       usedFluffTexts: {},
       spawnedIdeaIds: {},
@@ -2198,6 +2226,12 @@ body {
 
   function removeExclusiveSiblings(group, keptId) {
     state.todos = state.todos.filter((t) => t.exclusiveGroup !== group || t.id === keptId);
+  }
+
+  function resetCapCounters() {
+    state.capPushHits = 0;
+    state.capHoldSec = 0;
+    state.wobbleSeenSec = 0;
   }
 
   // =========================================================================
@@ -2639,6 +2673,7 @@ body {
       state.completedTodoIds[todo.id] = true;
       state.todos = state.todos.filter((t) => t.id !== todo.id);
       if (todo.apply) todo.apply(state);
+      resetCapCounters();
       if (todo.logText) addLog(todo.logText);
       renderTodos();
       renderGear();
@@ -2895,12 +2930,11 @@ body {
   }
 
   function pushDm(dmObj) {
-    state.dms.unshift({
-      time: formatTime(state.elapsed),
-      done: false,
-      isNew: true,
-      ...dmObj,
-    });
+    // 保留原对象引用，避免浅拷贝导致回调改不到 state.dms 里的 done 状态
+    if (!dmObj.time) dmObj.time = formatTime(state.elapsed);
+    if (dmObj.done === undefined) dmObj.done = false;
+    if (dmObj.isNew === undefined) dmObj.isNew = true;
+    state.dms.unshift(dmObj);
     renderDms();
     setUnread("dm", true);
   }
@@ -2910,7 +2944,7 @@ body {
     dom.messagesList.innerHTML = "";
     for (const msg of state.messages) {
       const card = document.createElement("div");
-      card.className = "msg-card";
+      card.className = "msg-card" + (msg.done ? " is-done" : "");
       applyFlashIfNew(card, msg, isVisible);
 
       const header = document.createElement("div");
@@ -2932,7 +2966,8 @@ body {
         btn.disabled = Boolean(msg.done);
         btn.textContent = msg.done ? msg.doneLabel : msg.actionLabel;
         btn.addEventListener("click", () => {
-          if (!msg.done && msg.onAction) msg.onAction();
+          if (msg.done) return;
+          if (msg.onAction) msg.onAction(msg);
         });
         actions.appendChild(btn);
         card.appendChild(actions);
@@ -2966,7 +3001,7 @@ body {
     dom.dmList.innerHTML = "";
     for (const dm of state.dms) {
       const card = document.createElement("div");
-      card.className = "msg-card";
+      card.className = "msg-card" + (dm.done ? " is-done" : "");
       applyFlashIfNew(card, dm, isVisible);
 
       const header = document.createElement("div");
@@ -2996,7 +3031,8 @@ body {
           secBtn.className = "btn btn-small";
           secBtn.textContent = dm.secondaryLabel;
           secBtn.addEventListener("click", () => {
-            if (!dm.done && dm.onSecondary) dm.onSecondary();
+            if (dm.done) return;
+            if (dm.onSecondary) dm.onSecondary(dm);
           });
           actions.appendChild(secBtn);
         }
@@ -3008,7 +3044,8 @@ body {
           btn.disabled = Boolean(dm.done);
           btn.textContent = dm.done ? dm.doneLabel : dm.actionLabel;
           btn.addEventListener("click", () => {
-            if (!dm.done && dm.onAction) dm.onAction();
+            if (dm.done) return;
+            if (dm.onAction) dm.onAction(dm);
           });
           actions.appendChild(btn);
         }
@@ -3084,6 +3121,14 @@ body {
       if (state.peakSpeed < idea.triggerSpeed) continue;
       if (idea.requireWindStopped && !state.flags.doubtCommentPosted) continue;
       if (idea.requireFundsUnlocked && !state.flags.adAccepted) continue;
+      // 除首条风停打脸卡与38km/h流量辅助卡外，均需顶到当前上限再多推/摇 3 下确认撞墙
+      if (
+        idea.id !== "mod_slick_tires" &&
+        idea.id !== "mod_action_cam" &&
+        state.capPushHits < 3
+      ) {
+        continue;
+      }
       return idea;
     }
     return null;
@@ -3113,15 +3158,16 @@ body {
     if (shouldSpawnUseful && nextIdea) {
       state.spawnedIdeaIds[nextIdea.id] = true;
       state.fluffSinceLastUseful = 0;
+      // 必须先让玩家在【社交媒体】里亲眼看到这条加粗评论，才自动录入【改装灵感】
       pushCommentToFeed({
         user: nextIdea.user,
         prefix: nextIdea.prefix,
         bold: nextIdea.bold,
         suffix: nextIdea.suffix,
         isUseful: true,
+        pendingTodo: nextIdea.todo,
+        seenTimer: 0,
       });
-      enqueueTodo(nextIdea.todo);
-      addLog(`评论区刷出干货建议（@${nextIdea.user}），已自动录入【改装灵感】。`);
     } else {
       const fluff = pickUniqueFluff();
       state.fluffSinceLastUseful += 1;
@@ -3157,6 +3203,7 @@ body {
         state.flags.hasGloves = true;
         state.palmHeat = 0;
         state.cooldownRemaining = 0;
+        resetCapCounters();
         dom.heatMetric.classList.add("hidden");
         addLog("戴上了妈妈给的骑行手套。手掌不再发热生疼。");
         renderMessages();
@@ -3365,6 +3412,7 @@ body {
           onFinish() {
             state.flags.hasMotor = true;
             state.engineLoad = 28;
+            resetCapCounters();
             dom.cdMetric.classList.add("hidden");
             dom.weatherMetric.classList.add("hidden");
             dom.weatherPush.classList.add("hidden");
@@ -3420,6 +3468,7 @@ body {
         renderDms();
         removeExclusiveSiblings("controller_choice", "pioneer_controller");
         state.flags.controllerType = "pioneer";
+        resetCapCounters();
         addLog("装上了 @铜钱叔叔 友情价卖的【先锋电控】！起步推背感暴走得吓人……");
         renderTodos();
         renderGear();
@@ -3695,7 +3744,17 @@ body {
       dom.dragMetric.classList.remove("hidden");
     }
 
-    state.speed = Math.min(p.cap, state.speed + p.pushImpulse + rhythmBonus);
+    const preSpeed = state.speed;
+    const rawNext = preSpeed + p.pushImpulse + rhythmBonus;
+    const hitCapThisPush =
+      rawNext >= p.cap - 0.06 ||
+      (!f.hasGloves && !f.wrappedTowel && state.palmHeat >= 68 && preSpeed >= 4.4);
+
+    if (hitCapThisPush) {
+      state.capPushHits += 1;
+    }
+
+    state.speed = Math.min(p.cap, rawNext);
     state.cooldownRemaining = p.cooldown;
 
     if (state.speed > state.peakSpeed) recordNewPeak(state.speed);
@@ -3783,57 +3842,56 @@ body {
   }
 
   // =========================================================================
-  // 14. 全阶段推进条件检测（0 -> 372+ km/h）
+  // 14. 全阶段推进条件检测（0 -> 372+ km/h · 严格“先撞上限确认，再给新灵感/改装”）
   // =========================================================================
   function checkProgression(dt, p) {
     const f = state.flags;
     const peak = state.peakSpeed;
+    const hitClickWall = state.capPushHits >= 3;
+    const hitHoldWall = state.capHoldSec >= 3.0;
 
-    // --- Stage 1A~1E ---
-    if (!f.towelTodoShown && (peak >= 4.7 || state.palmHeat >= 75)) {
-      state.timers.cap5 += dt;
-      if (state.timers.cap5 >= 1.2 || state.pushCount >= 5) {
-        f.towelTodoShown = true;
-        enqueueTodo(SOLO_PROJECTS.wrap_towel);
-      }
+    // --- Stage 1A~1E（点击期：撞到上限后再多推 3~4 下确认卡死） ---
+    if (!f.towelTodoShown && state.capPushHits >= 3 && (peak >= 4.5 || state.palmHeat >= 70)) {
+      f.towelTodoShown = true;
+      enqueueTodo(SOLO_PROJECTS.wrap_towel);
     }
-    if (f.wrappedTowel && !f.phoneUnlocked && peak >= 6.2) triggerMomGlovesMessage();
-    if (f.hasGloves && !f.dadToolboxSent && peak >= 8.0) triggerDadToolboxMessage();
-    if (f.hasGloves && !f.cleanTodoShown && peak >= 8.0) {
+    if (f.wrappedTowel && !f.phoneUnlocked && peak >= 6.4 && hitClickWall) {
+      triggerMomGlovesMessage();
+    }
+    if (f.hasGloves && !f.dadToolboxSent && peak >= 8.2 && hitClickWall) {
+      triggerDadToolboxMessage();
+    }
+    if (f.hasGloves && !f.cleanTodoShown && peak >= 8.2 && hitClickWall) {
       f.cleanTodoShown = true;
       enqueueTodo(SOLO_PROJECTS.clean_mud);
       addLog("手不疼了，但车子发涩、隐约咯吱响，转两圈就死死停住。");
     }
-    if (f.cleanedMud && !f.oilTodoShown && peak >= 9.5) {
+    if (f.cleanedMud && !f.oilTodoShown && peak >= 9.8 && hitClickWall) {
       f.oilTodoShown = true;
       enqueueTodo(SOLO_PROJECTS.add_oil);
     }
-    if (f.addedOil && !f.pumpTodoShown && peak >= 11.0) {
+    if (f.addedOil && !f.pumpTodoShown && peak >= 11.4 && hitClickWall) {
       f.pumpTodoShown = true;
       enqueueTodo(SOLO_PROJECTS.pump_tire);
     }
-    if (f.pumpedTire && !f.stripTodoShown && peak >= 13.0) {
+    if (f.pumpedTire && !f.stripTodoShown && peak >= 13.4 && hitClickWall) {
       f.stripTodoShown = true;
       enqueueTodo(SOLO_PROJECTS.strip_weight);
     }
-    if (f.strippedWeight && !f.wheelsTodoShown && peak >= 14.5) {
+    if (f.strippedWeight && !f.wheelsTodoShown && peak >= 14.8 && hitClickWall) {
       f.wheelsTodoShown = true;
       enqueueTodo(SOLO_PROJECTS.big_wheels);
     }
-    if (f.bigWheels && !f.windWallLogged && peak >= 16.5) {
+    if (f.bigWheels && !f.windWallLogged && peak >= 16.8) {
       f.windWallLogged = true;
       addLog("“怎么感觉空气像墙一样顶着我？”");
     }
-    if (f.bigWheels && !f.tuckTodoShown && peak >= 18.0) {
-      state.timers.wall18 += dt;
-      if (state.timers.wall18 >= 1.2) {
-        f.tuckTodoShown = true;
-        enqueueTodo(SOLO_PROJECTS.learn_tuck);
-      }
+    if (f.bigWheels && !f.tuckTodoShown && peak >= 18.4 && hitClickWall) {
+      f.tuckTodoShown = true;
+      enqueueTodo(SOLO_PROJECTS.learn_tuck);
     }
-    if (f.tuckUnlocked && !f.weatherWarningTriggered && peak >= 20.6) {
-      state.timers.cap21 += dt;
-      if (state.timers.cap21 >= 3.8) triggerWeatherWarning();
+    if (f.tuckUnlocked && !f.weatherWarningTriggered && peak >= 20.8 && state.capPushHits >= 4) {
+      triggerWeatherWarning();
     }
     if (!f.milestone25 && peak >= 25.0) triggerMilestone25();
     if (f.milestone25 && state.weather.mode === "windy") {
@@ -3843,19 +3901,18 @@ body {
     if (f.milestone25 && !f.milestone30 && peak >= 30.0) triggerMilestone30();
     if (f.adAccepted && !f.sideDealRepairSent && peak >= 35.0) triggerRepairShopSponsor();
     if (f.adAccepted && !f.sideDealShadySent && peak >= 42.5) triggerShadySponsor();
-    if (f.hasCarbonFork && !f.milestone50Triggered && peak >= 49.6) {
-      state.timers.cap50 += dt;
-      if (state.timers.cap50 >= 3.5) triggerMilestone50Handcraft();
+    if (f.hasCarbonFork && !f.milestone50Triggered && peak >= 49.8 && state.capPushHits >= 4) {
+      triggerMilestone50Handcraft();
     }
 
-    // --- Stage 2A（50 -> 100 km/h）---
+    // --- Stage 2A（50 -> 100 km/h · 长按期：顶在当前极速持续尝试 3 秒再放新升级）---
     if (!f.hasMotor) return;
 
-    if (!f.s2QuanshunQueued && peak >= 53.0) {
+    if (!f.s2QuanshunQueued && peak >= 55.0 && hitHoldWall) {
       f.s2QuanshunQueued = true;
       enqueueTodo(STAGE2A_PANEL_ITEMS.quanshun_motor);
     }
-    if (!f.s2MainRoadNews && peak >= 58.0) {
+    if (!f.s2MainRoadNews && peak >= 60.0) {
       f.s2MainRoadNews = true;
       pushNews(
         "城市热议",
@@ -3863,34 +3920,34 @@ body {
         "画面显示该轮椅尾部已焊装电机与控制器，引发全网激烈讨论。"
       );
     }
-    if (f.hasQuanshun && !f.s2BatteryQueued && peak >= 62.0) {
+    if (f.hasQuanshun && !f.s2BatteryQueued && peak >= 64.0 && hitHoldWall) {
       f.s2BatteryQueued = true;
       enqueueTodo(STAGE2A_PANEL_ITEMS.lithium_battery);
     }
-    if (f.hasBigBattery && !f.s2ControllerChoiceSent && peak >= 68.0) {
+    if (f.hasBigBattery && !f.s2ControllerChoiceSent && peak >= 71.0 && hitHoldWall) {
       triggerTongqianControllerChoice();
     }
     if (!f.s2DrinkSponsorSent && peak >= 70.0) {
       triggerDrinkSponsor();
     }
-    if (f.controllerType && !f.s2WeakFluxQueued && peak >= 74.0) {
+    if (f.controllerType && !f.s2WeakFluxQueued && peak >= 79.0 && hitHoldWall) {
       f.s2WeakFluxQueued = true;
       enqueueTodo(STAGE2A_PANEL_ITEMS.bluetooth_weakflux);
     }
-    if (!f.s2Co2Queued && peak >= 76.0) {
+    if (!f.s2Co2Queued && peak >= 78.0) {
       f.s2Co2Queued = true;
       enqueueTodo(STAGE2A_PANEL_ITEMS.gimmick_co2);
     }
-    if (f.hasWeakFlux && !f.s2SwingarmQueued && peak >= 79.0) {
+    if (f.hasWeakFlux && !f.s2SwingarmQueued && peak >= 86.0 && hitHoldWall) {
       f.s2SwingarmQueued = true;
       enqueueTodo(STAGE2A_PANEL_ITEMS.battleship_swingarm);
     }
-    if (f.hasSwingarm && !f.s2ShellChoiceQueued && peak >= 83.0) {
+    if (f.hasSwingarm && !f.s2ShellChoiceQueued && peak >= 90.0 && hitHoldWall) {
       f.s2ShellChoiceQueued = true;
       enqueueTodo(STAGE2A_PANEL_ITEMS.shell_delivery_box);
       enqueueTodo(STAGE2A_PANEL_ITEMS.shell_fiberglass);
     }
-    if (f.shellRoute && !f.s2KartQueued && peak >= 90.0) {
+    if (f.shellRoute && !f.s2KartQueued && peak >= 95.0 && hitHoldWall) {
       f.s2KartQueued = true;
       enqueueTodo(STAGE2A_PANEL_ITEMS.kart_slicks_cage);
     }
@@ -3899,7 +3956,7 @@ body {
     if (!f.s2Milestone100 && peak >= 100.0) {
       triggerMilestone100();
     }
-    if (f.s2Milestone100 && !f.s2FrameQueued && peak >= 104.0) {
+    if (f.s2Milestone100 && !f.s2FrameQueued && peak >= 106.0 && hitHoldWall) {
       f.s2FrameQueued = true;
       pushDm({
         id: "dm_frame_master",
@@ -3911,7 +3968,7 @@ body {
     if (f.s2Milestone100 && !f.s2SecondhandBankrupt && peak >= 106.0) {
       triggerSecondhandBankrupt();
     }
-    if (f.hasTubularFrame && !f.s2CbrQueued && peak >= 112.0) {
+    if (f.hasTubularFrame && !f.s2CbrQueued && peak >= 114.0 && hitHoldWall) {
       f.s2CbrQueued = true;
       pushDm({
         id: "dm_cbr_master",
@@ -3929,7 +3986,7 @@ body {
       });
       enqueueTodo(ENGINEERING_PROJECTS.ae86_challenge);
     }
-    if (f.hasCbrEngine && !f.s2DamperSent && peak >= 124.0) {
+    if (f.hasCbrEngine && !f.s2DamperSent && peak >= 126.0 && (hitHoldWall || state.wobbleSeenSec >= 2.2)) {
       f.s2DamperSent = true;
       pushDm({
         id: "dm_aze_damper",
@@ -3949,7 +4006,7 @@ body {
         "「你妈昨晚没睡着。不过我看那个大学生说得对——要真想往 200 飙，先把防滚架和车架焊死，别让我去医院给你修车。」"
       );
     }
-    if (f.hasTitaniumDamper && !f.s2OhlinsQueued && peak >= 154.0) {
+    if (f.hasTitaniumDamper && !f.s2OhlinsQueued && peak >= 158.0 && hitHoldWall) {
       f.s2OhlinsQueued = true;
       enqueueTodo(ENGINEERING_PROJECTS.forged_ohlins);
     }
@@ -3960,7 +4017,7 @@ body {
       f.s2AntilagQueued = true;
       enqueueTodo(ENGINEERING_PROJECTS.gimmick_antilag);
     }
-    if (f.hasOhlins && !f.s2InductionSent && peak >= 178.0) {
+    if (f.hasOhlins && !f.s2InductionSent && peak >= 182.0 && hitHoldWall) {
       f.s2InductionSent = true;
       pushDm({
         id: "dm_aze_induction",
@@ -3984,7 +4041,7 @@ body {
     }
 
     // --- Stage 2C（220 -> 372+ km/h：手绘老头接手）---
-    if (f.inductionType && !f.s2NeweyIntroSent && peak >= 216.0) {
+    if (f.inductionType && !f.s2NeweyIntroSent && peak >= 216.0 && (hitHoldWall || state.wobbleSeenSec >= 2.2)) {
       f.s2NeweyIntroSent = true;
       pushDm({
         id: "dm_newey_intro",
@@ -4006,14 +4063,14 @@ body {
         "「新闻说换去专业封闭场地了，也有工程师看着……那你自己小心点，别忘按时吃饭。」"
       );
     }
-    if (f.hasF1Wings && !f.s2HybridSent && peak >= 254.0) {
+    if (f.hasF1Wings && !f.s2HybridSent && peak >= 250.0 && hitHoldWall) {
       f.s2HybridSent = true;
       enqueueTodo(ENGINEERING_PROJECTS.f1_hybrid_ers);
     }
     if (f.hasF1Hybrid && !f.s2FerrariSent && peak >= 274.0) {
       triggerFerrariStrategist();
     }
-    if (f.hasF1Hybrid && !f.s2VenturiSent && peak >= 294.0) {
+    if (f.hasF1Hybrid && !f.s2VenturiSent && peak >= 292.0 && hitHoldWall) {
       f.s2VenturiSent = true;
       enqueueTodo(ENGINEERING_PROJECTS.f1_venturi_floor);
     }
@@ -4026,7 +4083,7 @@ body {
         isUseful: false,
       });
     }
-    if (f.hasVenturiFloor && !f.s2AntiPitchSent && peak >= 302.0) {
+    if (f.hasVenturiFloor && !f.s2AntiPitchSent && peak >= 302.0 && hitHoldWall) {
       f.s2AntiPitchSent = true;
       pushDm({
         id: "dm_newey_antipitch",
@@ -4035,7 +4092,7 @@ body {
       });
       enqueueTodo(ENGINEERING_PROJECTS.anti_pitch_diffuser);
     }
-    if (f.hasAntiPitch && !f.s2MiniJetSent && peak >= 332.0) {
+    if (f.hasAntiPitch && !f.s2MiniJetSent && peak >= 328.0 && hitHoldWall) {
       f.s2MiniJetSent = true;
       pushDm({
         id: "dm_newey_jet",
@@ -4109,9 +4166,8 @@ body {
     state.elapsed += dt;
 
     const f = state.flags;
-    const p = getVehicleTelemetryAndPhysics();
 
-    // 1) 施工倒计时
+    // 1) 施工倒计时（先完成施工回调，再算本帧物理参数，彻底杜绝 Stage 1->2 切换瞬间 p 结构错位导致 NaN 卡死！）
     if (state.busyTask) {
       state.busyTask.remaining -= dt;
       dom.busyLine.textContent = `施工中：${state.busyTask.name}…… 剩余 ${Math.max(
@@ -4126,6 +4182,9 @@ body {
         doneFn();
       }
     }
+
+    // 施工回调后再计算最新物理参数
+    const p = getVehicleTelemetryAndPhysics();
 
     // 2) 检修与整活冷却倒计时
     if (state.repairTimer > 0) {
@@ -4271,8 +4330,19 @@ body {
       }
     }
 
+    if (!Number.isFinite(state.speed)) state.speed = 0;
     if (state.speed > p.cap) state.speed = p.cap;
     if (state.speed > state.peakSpeed) recordNewPeak(state.speed);
+
+    // Stage 2 长按顶速与摇摆区滞留统计（用于“先确认撞上限，再出新改装/立项”）
+    if (f.hasMotor && !state.busyTask && state.repairTimer <= 0 && state.overheatTimer <= 0) {
+      if (state.motorHolding && state.speed >= p.cap - 1.8) {
+        state.capHoldSec += dt;
+      }
+      if (state.speed >= p.wobbleThreshold - 6 && state.speed >= 120) {
+        state.wobbleSeenSec += dt;
+      }
+    }
 
     // 6) AE86 踢馆限时赛监控
     if (state.ae86Challenge.active) {
@@ -4304,6 +4374,21 @@ body {
         const minGap = 4 + (1 - speedRatio) * 5;
         const maxGap = 7 + (1 - speedRatio) * 9;
         state.nextCommentCountdown = minGap + Math.random() * (maxGap - minGap);
+      }
+
+      // 评论区有用建议：仅当玩家停留在【社交媒体】页面亲眼看到后，才自动录入【改装灵感】
+      if (f.phoneUnlocked && state.activeTab === "social") {
+        for (const item of state.commentFeed) {
+          if (item.pendingTodo) {
+            item.seenTimer = (item.seenTimer || 0) + dt;
+            if (item.seenTimer >= 0.75) {
+              const todo = item.pendingTodo;
+              item.pendingTodo = null;
+              enqueueTodo(todo);
+              addLog(`看到评论区干货建议（@${item.user}），已录入【改装灵感】。`);
+            }
+          }
+        }
       }
 
       const stagnantSec = state.elapsed - state.lastPeakTime;
@@ -4348,6 +4433,7 @@ body {
         const rate = Math.max(2.0, (state.hype * stageScale + state.speed * (f.hasMotor ? 6 : 0)) * activeFactor);
         state.lastFundsRate = rate;
         state.funds += rate * dt;
+        if (!Number.isFinite(state.funds)) state.funds = 0;
       }
     }
 
