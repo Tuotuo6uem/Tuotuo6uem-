@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GO</title>
   <style>
-/* 严格白底、黑字、黑框：无图、无图标、无彩色、无渐变 */
+/* 严格白底、黑字、黑框；仅在红线爆发与物理报警处使用克制警示红，无图片、无图标、无渐变 */
 * {
   box-sizing: border-box;
   margin: 0;
@@ -32,10 +32,15 @@ body {
   display: none !important;
 }
 
+.mono-val {
+  font-family: Consolas, "Courier New", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
 .app-layout {
   flex: 1;
   width: 100%;
-  max-width: 1040px;
+  max-width: 1060px;
   margin: 0 auto;
   padding: 20px 16px 40px;
   display: flex;
@@ -56,8 +61,8 @@ body {
 
 .main-column {
   width: 100%;
-  max-width: 540px;
-  flex: 1 1 520px;
+  max-width: 560px;
+  flex: 1 1 540px;
 }
 
 .phone-column {
@@ -159,9 +164,16 @@ body {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  overflow: visible;
 }
 
 .action-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.boost-row {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
@@ -210,6 +222,31 @@ body {
   color: #ffffff;
 }
 
+/* Stage 2 红线区（75%~95%）主按钮变红并高频微抖 */
+@keyframes redlineShake {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-1.5px, 1px); }
+  50% { transform: translate(1.5px, -1px); }
+  75% { transform: translate(-1px, -1px); }
+  100% { transform: translate(1px, 1px); }
+}
+
+.btn-primary.redline-hot {
+  background: #b80000 !important;
+  color: #ffffff !important;
+  border-color: #b80000 !important;
+  animation: redlineShake 0.08s linear infinite;
+}
+
+@keyframes porpoiseBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+.box.porpoising {
+  animation: porpoiseBounce 0.14s linear infinite;
+}
+
 .btn-secondary {
   flex: 0 0 auto;
   padding: 14px 12px;
@@ -229,12 +266,91 @@ body {
   font-size: 12px;
 }
 
-.busy-line {
+/* 唯一滑块：【尾翼下压力倾角】及 372 km/h 左端破框延长 */
+.aero-slider-wrap {
+  border: 1px solid #000000;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: visible;
+  transition: margin-left 0.45s ease-out;
+}
+
+.aero-slider-wrap.broken-left {
+  margin-left: -46px;
+  border-left: 2px solid #000000;
+  background: #ffffff;
+}
+
+.aero-slider-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 12px;
+  font-weight: 700;
+  gap: 8px;
+}
+
+.aero-track-shell {
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.aero-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: #000000;
+  outline: none;
+  cursor: pointer;
+}
+
+.aero-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 18px;
+  background: #ffffff;
+  border: 2px solid #000000;
+  cursor: pointer;
+}
+
+.aero-slider::-moz-range-thumb {
+  width: 14px;
+  height: 18px;
+  background: #ffffff;
+  border: 2px solid #000000;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.aero-slider-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+}
+
+.aero-left-inverted {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.busy-line,
+.alert-line {
   border: 1px dashed #000000;
   padding: 6px 10px;
   font-size: 13px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+
+.alarm-red {
+  border-color: #b80000;
+  color: #b80000;
+  border-style: solid;
 }
 
 .metrics-row {
@@ -247,7 +363,49 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* 外部待办框（灵感本 -> 改装灵感） */
+/* 100 km/h 车辆遥测 / 工程参数面板 */
+.telemetry-box {
+  font-family: Consolas, "Courier New", "Microsoft YaHei", monospace;
+}
+
+.telemetry-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 14px;
+  font-size: 12px;
+}
+
+.tele-cell {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px dashed #000000;
+  padding-bottom: 4px;
+  gap: 6px;
+}
+
+.tele-key {
+  font-size: 11px;
+}
+
+.tele-val {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.tele-val.danger {
+  color: #b80000;
+}
+
+.tele-easter-egg {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid #000000;
+  font-size: 11px;
+}
+
+/* 外部待办框（灵感本 -> 改装灵感 -> 工程立项） */
 .todo-box {
   border-width: 2px;
 }
@@ -266,6 +424,10 @@ body {
   display: flex;
   flex-direction: column;
   gap: 5px;
+}
+
+.todo-card.engineering-card {
+  font-family: Consolas, "Courier New", "Microsoft YaHei", monospace;
 }
 
 /* 新项目/新内容入框：统一 1.8s 黑底白字停留后淡回 */
@@ -290,7 +452,9 @@ body {
 .comment-item.flash-new,
 .tab-btn.flash-new,
 .era-ruler.flash-new,
-.btn-primary.flash-new {
+.btn-primary.flash-new,
+.telemetry-box.flash-new,
+.aero-slider-wrap.flash-new {
   animation: flashInvert 1.8s ease-out 1;
 }
 
@@ -301,7 +465,8 @@ body {
 }
 
 .flash-new .msg-header,
-.flash-new .todo-header {
+.flash-new .todo-header,
+.flash-new .tele-cell {
   border-bottom-color: currentColor;
 }
 
@@ -330,6 +495,12 @@ body {
   gap: 2px;
 }
 
+.todo-impacts {
+  margin: 2px 0 2px 12px;
+  list-style: disc;
+  font-size: 12px;
+}
+
 .todo-note {
   font-size: 11px;
   font-style: italic;
@@ -339,6 +510,7 @@ body {
 .todo-actions {
   display: flex;
   justify-content: flex-end;
+  gap: 8px;
   margin-top: 4px;
 }
 
@@ -368,7 +540,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  max-height: 185px;
+  max-height: 190px;
   overflow-y: auto;
   font-size: 13px;
 }
@@ -492,7 +664,7 @@ body {
   padding: 12px;
   flex: 1;
   overflow-y: auto;
-  max-height: 580px;
+  max-height: 600px;
 }
 
 .msg-card {
@@ -529,6 +701,7 @@ body {
   justify-content: flex-end;
   gap: 8px;
   margin-top: 4px;
+  flex-wrap: wrap;
 }
 
 /* 社交媒体与流动评论区 */
@@ -633,13 +806,21 @@ body {
   .phone-shell {
     min-height: 380px;
   }
+
+  .telemetry-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .aero-slider-wrap.broken-left {
+    margin-left: -10px;
+  }
 }
 
   </style>
 </head>
 <body>
   <div id="app" class="app-layout single-column">
-    <!-- 左栏：主控台 + 手机外部独立待办框 -->
+    <!-- 左栏：主控台 + 遥测面板 + 外部待办/工程立项面板 -->
     <main id="main-column" class="column main-column">
       <!-- 顶栏核心数值 + 人类速度纪元标尺 -->
       <header id="top-bar" class="box top-bar-wrap">
@@ -661,7 +842,7 @@ body {
         <div id="era-ruler" class="era-ruler hidden"></div>
       </header>
 
-      <!-- 核心操作框（严格遵守修改记录：无强引导提示行、无参考上限） -->
+      <!-- 核心操作框（遵守修改记录：无强引导提示行、无参考上限、永远不装刹车） -->
       <section id="action-box" class="box action-box">
         <div class="action-row">
           <button id="push-btn" class="btn btn-primary" type="button">推轮椅</button>
@@ -669,21 +850,81 @@ body {
           <button id="sail-btn" class="btn btn-secondary hidden" type="button">撑开外套兜风</button>
         </div>
 
-        <!-- 动手折腾/改装倒计时（纯文字虚线框） -->
+        <!-- 可选爆发整活按钮条（二氧化碳灭火器 / NOS 氮气解锁后显示） -->
+        <div id="boost-row" class="boost-row hidden">
+          <button id="co2-btn" class="btn btn-small hidden" type="button">喷射二氧化碳灭火器</button>
+          <button id="nos-btn" class="btn btn-small hidden" type="button">喷射 NOS 氮气</button>
+        </div>
+
+        <!-- 唯一滑块：【尾翼下压力倾角】（220 km/h 解锁；372 km/h 收到启发后左端直接破框延长！） -->
+        <div id="aero-slider-wrap" class="aero-slider-wrap hidden">
+          <div class="aero-slider-header">
+            <span>尾翼下压力倾角</span>
+            <span id="aero-angle-readout" class="mono-val">60%（贴地平衡）</span>
+          </div>
+          <div id="aero-track-shell" class="aero-track-shell">
+            <input id="aero-slider" class="aero-slider" type="range" min="0" max="100" step="1" value="60" />
+          </div>
+          <div id="aero-slider-labels" class="aero-slider-labels">
+            <span id="aero-left-label">低阻极速</span>
+            <span>高下压贴地</span>
+          </div>
+        </div>
+
+        <!-- 挑战赛 / 故障报警 / 施工倒计时条 -->
+        <div id="challenge-line" class="alert-line hidden"></div>
+        <div id="alarm-line" class="alert-line alarm-red hidden"></div>
         <div id="busy-line" class="busy-line hidden"></div>
 
-        <!-- 物理体感与基础电驱数值行（不含参考上限） -->
+        <!-- 基础物理体感与电驱/油门负载数值行（不含参考上限） -->
         <div id="status-metrics" class="metrics-row hidden">
           <span id="heat-metric">手掌发热：<strong id="heat-value">0%</strong></span>
           <span id="cd-metric" class="hidden">冷却：<strong id="cd-value">0.48</strong> s</span>
           <span id="drag-metric" class="hidden">阻力：<strong id="drag-value">高</strong></span>
           <span id="weather-metric" class="hidden">风况：<strong id="weather-value">无风</strong></span>
-          <span id="motor-power-metric" class="hidden">电机功率：<strong id="motor-power-value">1.5 kW</strong></span>
-          <span id="motor-temp-metric" class="hidden">电机温度：<strong id="motor-temp-value">28°C</strong></span>
+          <span id="venue-metric" class="hidden">路段：<strong id="venue-value">城市主干道</strong></span>
+          <span id="motor-power-metric" class="hidden">输出功率：<strong id="motor-power-value">1.5 kW</strong></span>
+          <span id="motor-temp-metric" class="hidden">负载/温度：<strong id="motor-temp-value">28%</strong></span>
+          <span id="ers-metric" class="hidden">ERS 电量：<strong id="ers-value">100%</strong></span>
         </div>
       </section>
 
-      <!-- 手机外部独立待办框（0~25 灵感本 -> 25~50 改装灵感） -->
+      <!-- 【车辆遥测 / 工程参数面板】（100 km/h 解锁，等宽字体专业面板） -->
+      <section id="telemetry-box" class="box telemetry-box hidden">
+        <div class="section-header">
+          <span class="section-title-text">车辆遥测 / 工程参数</span>
+          <span id="telemetry-mode" class="section-sub mono-val">GROUND TELEMETRY</span>
+        </div>
+        <div class="telemetry-grid">
+          <div class="tele-cell">
+            <span class="tele-key">整备质量 (Mass)</span>
+            <span id="tele-mass" class="tele-val">38.4 kg</span>
+          </div>
+          <div class="tele-cell">
+            <span class="tele-key">轮端动力 (Power)</span>
+            <span id="tele-power" class="tele-val">4.2 kW</span>
+          </div>
+          <div class="tele-cell">
+            <span class="tele-key">风阻系数 (CdA)</span>
+            <span id="tele-cda" class="tele-val">0.68 m²</span>
+          </div>
+          <div class="tele-cell">
+            <span class="tele-key">下压力 (Downforce)</span>
+            <span id="tele-downforce" class="tele-val">-8 kgf</span>
+          </div>
+          <div class="tele-cell">
+            <span class="tele-key">胎压 / 抓地 (Grip)</span>
+            <span id="tele-grip" class="tele-val">2.4 bar · 88%</span>
+          </div>
+          <div class="tele-cell">
+            <span class="tele-key">车身稳定性</span>
+            <span id="tele-stability" class="tele-val">平稳</span>
+          </div>
+        </div>
+        <div class="tele-easter-egg">座椅材质：蓝色帆布（家传） ｜ 基础车架：二手儿童轮椅</div>
+      </section>
+
+      <!-- 手机外部独立待办框（灵感本 -> 改装灵感 -> 工程立项） -->
       <section id="todo-box" class="box todo-box hidden">
         <div class="section-header">
           <span id="todo-title" class="section-title-text">灵感本</span>
@@ -692,11 +933,11 @@ body {
         <div id="todo-list" class="card-stack"></div>
       </section>
 
-      <!-- Stage 1 完成横幅（50 km/h 装上电机后显现） -->
+      <!-- Stage 2 终极起飞完成横幅（372+ km/h 反转攻角离地后出现） -->
       <section id="milestone-banner" class="box milestone-banner hidden">
-        <div class="section-title">Stage 1 完成（0 → 50 km/h · 从肌肉到电力）</div>
-        <p>已焊上 @手工梗 提供的电摩电机，主控切换为长按【拧电门】并解锁基础电驱功率与温控面板。</p>
-        <p>你可以继续长按拧电门压红线体验电驱手感，或随时准备进入 Stage 2（50 → 372 km/h）。</p>
+        <div class="section-title">Stage 1–2 完成 · 第一次维度跃迁（F1 → 飞机）</div>
+        <p>你把【尾翼下压力倾角】一路推破左框尽头，反转攻角化阻为升——轮端彻底离地，车尾小型喷气发动机无缝接管空中推力。</p>
+        <p>那张家传蓝色帆布座椅，正带着二手轮椅第一次飞向天空。下一阶段：<strong>Stage 3 航空突破（音障、海拔包线与热障）</strong>。</p>
       </section>
 
       <!-- 轮椅现状 -->
@@ -747,17 +988,14 @@ body {
         </nav>
 
         <div class="phone-screen">
-          <!-- 面板 1：消息 -->
           <div id="panel-messages" class="phone-panel">
             <div id="messages-list" class="card-stack"></div>
           </div>
 
-          <!-- 面板 2：新闻 -->
           <div id="panel-news" class="phone-panel hidden">
             <div id="news-list" class="card-stack"></div>
           </div>
 
-          <!-- 面板 3：社交媒体（流动评论区 —— 纯叙事层） -->
           <div id="panel-social" class="phone-panel hidden">
             <div class="sub-box social-profile">
               <div class="social-row">
@@ -777,7 +1015,6 @@ body {
             <div id="comments-list" class="comment-feed"></div>
           </div>
 
-          <!-- 面板 4：私信 -->
           <div id="panel-dm" class="phone-panel hidden">
             <div id="dm-list" class="card-stack"></div>
           </div>
@@ -796,52 +1033,174 @@ body {
   "use strict";
 
   // =========================================================================
-  // 1. 人类速度纪元标尺（Stage 1 区间）
+  // 1. 人类速度纪元标尺（Stage 1 + Stage 2 全量节点）
   // =========================================================================
   const ERA_MILESTONES = [
     { speed: 5, text: "已追平：公元前 10,000 年，智人长途迁徙步行速度" },
     { speed: 15, text: "已追平：古代驿站八百里加急（平均）" },
     { speed: 40, text: "已追平：人类百米冲刺巅峰（博尔特 44.7 km/h）" },
+    { speed: 108, text: "已超越：1830 年火箭号蒸汽机车 → 早期汽车极限" },
+    { speed: 372, text: "已追平：2016 年 F1 赛车官方极速（372.5 km/h）" },
   ];
 
   // =========================================================================
-  // 2. 流动评论区词库（同城小区吃瓜池 25 ~ 50 km/h，带去重）
+  // 2. 分阶段流动评论池（25~50 同城吃瓜 / 50~100 电摩黑话 / 100~372 破百热搜）
   // =========================================================================
   const FLUFF_COMMENTS = [
-    { minSpeed: 25, user: "路口等红灯的电驴车主", text: "卧槽刚刚嗖一下从我旁边过去的是轮椅？？我表显都 25 了你还能超我？" },
-    { minSpeed: 25, user: "每天迟到五分钟", text: "好家伙，新国标电动车连夜感到羞愧。" },
-    { minSpeed: 25, user: "小区保安老李", text: "小孩哥慢点！别把咱小区减速带压坏了！" },
-    { minSpeed: 25, user: "外卖骑手小马", text: "兄弟你这能代送么，我感觉你比我抢单还快。" },
-    { minSpeed: 25, user: "物理课代表", text: "等会儿，这是纯手推出来的？牛顿棺材板先按住。" },
-    { minSpeed: 25, user: "路过买菜的王姨", text: "刚看见一阵风刮过去，还以为谁家孩子骑平衡车呢。" },
-    { minSpeed: 25, user: "前排吃瓜", text: "刷到第 3 遍了，真的假的啊，不会底下藏了隐形电机吧？" },
-    { minSpeed: 25, user: "老司机阿强", text: "刚才撑开校服外套兜风那一下给我看笑了，什么陆地帆船。" },
-    { minSpeed: 25, user: "精神股东", text: "先关注了，我倒要看看这轮椅明天能飙到多少。" },
-    { minSpeed: 25, user: "午休摸鱼人", text: "交警叔叔：这玩意儿算非机动车还是特技表演？" },
-    { minSpeed: 25, user: "同城吃瓜群众", text: "坐标城南，刚才真听见轮子呼啸声从楼下过去，还有股花生油味儿？" },
-    { minSpeed: 25, user: "夜宵摊老板", text: "小伙子顺风飙爽了，待会儿逆风推回来不得哭啊哈哈哈。" },
-    { minSpeed: 25, user: "电动车受害者", text: "我的雅迪响着滴滴声眼睁睁看一辆轮椅超车，破防了。" },
-    { minSpeed: 25, user: "修车摊常客", text: "那两个二手自行车大轮圈一眼认出来，太野了！" },
-    { minSpeed: 25, user: "隔壁班同学", text: "卧槽刷到熟人了，你平时放学这么野的吗？！" },
-    { minSpeed: 25, user: "手残党", text: "我骑共享单车蹬冒烟都没你快。" },
-    { minSpeed: 25, user: "周末睡懒觉", text: "这视频怎么越看越上头，小孩哥眼神好倔。" },
-    { minSpeed: 25, user: "评论区算命的", text: "我预言这账号要火，先插个眼。" },
-    { minSpeed: 30, user: "打脸现场围观", text: "刚才说顺风作弊的那个哥们呢？出来走两步！无风真干到 30 了！" },
-    { minSpeed: 30, user: "同城本地通", text: "他靠背上那张转一转贴纸太接地气了哈哈哈哈，恰上饭了！" },
-    { minSpeed: 30, user: "街头摄影师", text: "抓拍都糊成残影了，快门得拉到 1/500。" },
-    { minSpeed: 30, user: "骑行老哥", text: "换完光头窄胎跟陶瓷培林，这滑行惯性比我公路车还离谱。" },
-    { minSpeed: 34, user: "健身房教练", text: "焊上手摇曲柄之后完全是竞速战车了，这哥们麒麟臂练成了吧。" },
-    { minSpeed: 34, user: "路边大爷", text: "楼下修车摊老周今天排队排爆了，全去打听同款手摇轮椅。" },
-    { minSpeed: 38, user: "影视飓风野生粉", text: "卧槽居然请同学骑电驴跟拍了，这贴地第一视角压迫感拉满！" },
-    { minSpeed: 40, user: "田径队体育生", text: "40 km/h？？他坐着轮椅快跑过巅峰博尔特了？？" },
-    { minSpeed: 42, user: "抽象艺术鉴赏家", text: "谁教他拿纸箱和亚克力糊外壳的，像坐在一个移动的巨大酸奶瓶里！" },
-    { minSpeed: 42, user: "二创鬼畜UP", text: "兄弟授权一下素材！你这个大酸奶瓶子我今晚必剪成鬼畜！" },
-    { minSpeed: 46, user: "碳纤维爱好者", text: "救命，一台二手轮椅居然装上了碳纤维前叉，物理老师连夜写检讨。" },
-    { minSpeed: 46, user: "熬夜冠军", text: "快 50 了！这真是纯靠人手摇出来的上限了吧！" },
+    // 池 1：同城小区吃瓜池（25 ~ 50）
+    { minSpeed: 25, maxSpeed: 65, user: "路口等红灯的电驴车主", text: "卧槽刚刚嗖一下从我旁边过去的是轮椅？？我表显都 25 了你还能超我？" },
+    { minSpeed: 25, maxSpeed: 65, user: "每天迟到五分钟", text: "好家伙，新国标电动车连夜感到羞愧。" },
+    { minSpeed: 25, maxSpeed: 65, user: "小区保安老李", text: "小孩哥慢点！别把咱小区减速带压坏了！" },
+    { minSpeed: 25, maxSpeed: 65, user: "外卖骑手小马", text: "兄弟你这能代送么，我感觉你比我抢单还快。" },
+    { minSpeed: 25, maxSpeed: 75, user: "物理课代表", text: "等会儿，这是纯手推出来的？牛顿棺材板先按住。" },
+    { minSpeed: 25, maxSpeed: 65, user: "老司机阿强", text: "刚才撑开校服外套兜风那一下给我看笑了，什么陆地帆船。" },
+    { minSpeed: 25, maxSpeed: 80, user: "同城吃瓜群众", text: "坐标城南，刚才真听见轮子呼啸声从楼下过去，还有股花生油味儿？" },
+    { minSpeed: 30, maxSpeed: 85, user: "打脸现场围观", text: "刚才说顺风作弊的那个哥们呢？无风真干到 30 了！" },
+    { minSpeed: 30, maxSpeed: 85, user: "同城本地通", text: "靠背上那张转一转贴纸太接地气了哈哈哈哈，恰上饭了！" },
+    { minSpeed: 34, maxSpeed: 90, user: "健身房教练", text: "焊上手摇曲柄之后完全是竞速战车了，麒麟臂练成了吧。" },
+    { minSpeed: 38, maxSpeed: 95, user: "影视飓风野生粉", text: "请同学骑电驴跟拍那段第一视角压迫感拉满！" },
+    { minSpeed: 40, maxSpeed: 100, user: "田径队体育生", text: "40 km/h？？他坐着轮椅追平博尔特了？？" },
+    { minSpeed: 42, maxSpeed: 100, user: "抽象艺术鉴赏家", text: "谁教他拿纸箱和亚克力糊外壳的，像坐在一个移动的巨大酸奶瓶里！" },
+    { minSpeed: 46, maxSpeed: 100, user: "碳纤维爱好者", text: "救命，一台二手轮椅居然装上了碳纤维前叉。" },
+
+    // 池 2：魔改电摩与高速围观池（50 ~ 120）
+    { minSpeed: 50, maxSpeed: 135, user: "电摩贴吧老哥", text: "万物皆可全顺，不装瓦片，出门白干！" },
+    { minSpeed: 52, maxSpeed: 135, user: "角磨机战神", text: "哈哈哈什么叫无损直上？拿角磨机切完车架当然无损直上！" },
+    { minSpeed: 55, maxSpeed: 140, user: "不烧控不电摩", text: "这哥们真敢拧啊，赛博坦怪兽雏形初现！" },
+    { minSpeed: 58, maxSpeed: 145, user: "电车拼刺刀", text: "我骑九号在主干道 65 巡航，后视镜里一个轮椅开着远光超我？？" },
+    { minSpeed: 65, maxSpeed: 150, user: "蓝牙调参侠", text: "弱磁拉满！只要控不冒烟就往死里拉！" },
+    { minSpeed: 72, maxSpeed: 155, user: "平叉爱好者", text: "那根 CNC 军舰后摇臂焊在轮椅屁股后面居然莫名和谐……" },
+    { minSpeed: 80, maxSpeed: 160, user: "交警普法宣传员", text: "主播这车连刹车都不装，全靠风阻和信仰减速？" },
+    { minSpeed: 90, maxSpeed: 170, user: "热熔胎评测", text: "卡丁车热熔宽胎都上了，下一步是不是要上高架了？" },
+
+    // 池 3：破百热搜、机车与 F1 围观池（100 ~ 400）
+    { minSpeed: 100, maxSpeed: 240, user: "高架目击车主", text: "《最后的自由》看泪目了，但我当时开 100 码真被一台轮椅超车了！" },
+    { minSpeed: 105, maxSpeed: 260, user: "物理安全员", text: "他真的从头到尾一个刹车片都没装啊！！靠松油门滑行减速！" },
+    { minSpeed: 115, maxSpeed: 280, user: "摩友老陈", text: "听这四缸高转哨声……卧槽他把本田 CBR650R 塞轮椅底下了？！" },
+    { minSpeed: 120, maxSpeed: 280, user: "本田粉丝", text: "这是一台好发动机。虽然它现在长在轮椅上。" },
+    { minSpeed: 135, maxSpeed: 310, user: "钛尺代言人", text: "别人装方向钛尺图帅，小孩哥装方向钛尺纯保命。" },
+    { minSpeed: 155, maxSpeed: 340, user: "避震发烧友", text: "车五万改十万，奥林斯黄金圣斗士装二手轮椅，这下真给本田打工了。" },
+    { minSpeed: 180, maxSpeed: 360, user: "增压党", text: "听见泄压阀声儿了吗？他连增压器都焊上去了！" },
+    { minSpeed: 220, maxSpeed: 420, user: "F1十年老粉", text: "等等，那个拿铅笔手画气动图纸的老头……怎么越看越像纽维？！" },
+    { minSpeed: 240, maxSpeed: 420, user: "围场记者", text: "都上 F1 前翼跟可调尾翼了，座舱正中间那块居然还是蓝帆布！" },
+    { minSpeed: 265, maxSpeed: 420, user: "混动科普君", text: "电机杀回来了！这不就是现役 F1 的多缸机 + ERS 混动架构吗！" },
+    { minSpeed: 300, maxSpeed: 420, user: "2022赛季PTSD", text: "哈哈哈哈 300 码海豚跳！免费脊椎按摩，蓝帆布要震散架了！" },
+    { minSpeed: 335, maxSpeed: 450, user: "航空航天系围观", text: "兄弟，发动机 + 电机 + 尾部小型喷气机三动力同框，你管这叫轮椅？" },
+    { minSpeed: 360, maxSpeed: 450, user: "风洞研究员", text: "已经逼近 372.5 km/h F1 官方极速纪录了，地面阻力曲线要锁死了！" },
   ];
 
   // =========================================================================
-  // 3. Stage 1D（25 -> 50 km/h）6 张三要素【改装灵感】与对应加粗干货评论
+  // 3. Stage 1A~1C 单兵摸索期【灵感本】项目（严格逐条触发）
+  // =========================================================================
+  const SOLO_PROJECTS = {
+    wrap_towel: {
+      id: "wrap_towel",
+      source: "自己的念头",
+      name: "缠旧毛巾与胶带",
+      action: "把旧毛巾剪成条缠在手掌和推环上，用胶带绑紧",
+      effect: "手掌发热减半，冷却小幅缩短",
+      costText: "需累计徒手推轮 10 次",
+      canExecute: (s) => s.pushCount >= 10,
+      missingText: (s) => `还需推 ${Math.max(0, 10 - s.pushCount)} 次`,
+      duration: 2.5,
+      gearText: "手部：旧毛巾条与胶带",
+      logText: "手上缠满了旧毛巾和胶带，发力时不再那么灼痛了。",
+      apply(s) {
+        s.flags.wrappedTowel = true;
+      },
+    },
+    clean_mud: {
+      id: "clean_mud",
+      source: "痛点：轮轴发涩咯吱响",
+      name: "清理轮轴油泥",
+      action: "拿阳台螺丝刀和破布，停下来把轮轴里的头发油泥刮干净",
+      effect: "滚动衰减降低（干磨的轴承还是有点响）",
+      costText: "免费 ｜ 折腾 3.5s",
+      duration: 3.5,
+      gearText: "轮轴：已清理多年积灰与油泥",
+      logText: "抠出一大团混着头发的黑油泥，轮子转起来轻松不少，但干磨还在吱呀响。",
+      apply(s) {
+        s.flags.cleanedMud = true;
+      },
+    },
+    add_oil: {
+      id: "add_oil",
+      source: "痛点：干磨还是太涩",
+      name: "滴缝纫机油 / 炒菜油",
+      action: "溜进厨房舀了点花生油，小心滴进生锈的轴承缝里",
+      effect: "瞬间丝滑，滑行时间明显延长",
+      costText: "免费 ｜ 折腾 2.5s",
+      duration: 2.5,
+      gearText: "润滑：家用花生油",
+      logText: "轴承一下子顺滑得不像话，楼道里飘起一阵淡淡的花生油味。",
+      apply(s) {
+        s.flags.addedOil = true;
+        triggerDadOilMessage();
+      },
+    },
+    pump_tire: {
+      id: "pump_tire",
+      source: "痛点：软胎肉感像在沙滩上推",
+      name: "去楼下修车摊打满气",
+      action: "推去楼下修车摊，让老板把两条轮胎打到硬邦邦",
+      effect: "软胎变硬胎弹跳，滚动阻力大幅下降",
+      costText: "免费 ｜ 折腾 3s",
+      duration: 3,
+      gearText: "胎压：修车摊打满高压气",
+      logText: "打满气一上路，轮胎变得又硬又弹，推一把能自己溜出十几米。",
+      apply(s) {
+        s.flags.pumpedTire = true;
+      },
+    },
+    strip_weight: {
+      id: "strip_weight",
+      source: "痛点：起步还是太沉",
+      name: "拆掉多余部件",
+      action: "拆掉用不上的侧扶手、挂钩和厚脚踏垫（不可逆外观变化）",
+      effect: "车身明显减重，起步加速变轻快",
+      costText: "不可逆减重 ｜ 折腾 3s",
+      duration: 3,
+      gearText: "车架：已拆掉扶手、挂钩与厚垫",
+      logText: "拆下来一堆零碎堆在墙角。低头看了眼空着的脚踏板，还是留着它吧。",
+      apply(s) {
+        s.flags.strippedWeight = true;
+      },
+    },
+    big_wheels: {
+      id: "big_wheels",
+      source: "痛点：小轮圈转速到顶，手速跟不上",
+      name: "淘二手自行车大轮圈",
+      action: "在修车摊角落淘来一对大直径二手自行车轮圈改上主轮",
+      effect: "单次推进距离大增，直冲 16+ km/h",
+      costText: "零花钱积蓄 ｜ 改装 3.5s",
+      duration: 3.5,
+      gearText: "主轮：二手大直径自行车轮圈",
+      logText: "换上大轮圈之后重心高了一截，每推一下都能感觉轮椅蹿出去一大段。",
+      apply(s) {
+        s.flags.bigWheels = true;
+      },
+    },
+    learn_tuck: {
+      id: "learn_tuck",
+      source: "痛点：空气像墙一样顶着我",
+      name: "俯身趴低破风",
+      action: "把上半身死死压低贴近膝盖，尽量缩小迎风面积",
+      effect: "解锁【俯身趴低】姿势切换，风阻立刻下降",
+      costText: "免费 ｜ 练习 2s",
+      duration: 2,
+      gearText: "姿势：掌握俯身趴低破风",
+      logText: "压低身子的一瞬间，胸口那堵空气墙裂开了一道缝。",
+      apply(s) {
+        s.flags.tuckUnlocked = true;
+        s.posture = "tuck";
+        dom.tuckBtn.classList.remove("hidden");
+        updatePostureButtons();
+      },
+    },
+  };
+
+  // =========================================================================
+  // 4. Stage 1D（25 -> 50 km/h）评论区加粗干货 + 6 张【改装灵感】卡
   // =========================================================================
   const STAGE1D_IDEAS = [
     {
@@ -857,13 +1216,13 @@ body {
         id: "mod_slick_tires",
         source: "来自评论区 · @公路车老炮",
         name: "换公路车高压光头窄胎",
-        action: "拆下带花纹的旧胎，换上窄胎面高压光头公路胎",
-        effect: "无风平路滚阻再降，稳稳冲破 25 → 30 km/h",
+        action: "拆下旧胎，换上窄胎面高压光头公路胎",
+        effect: "无风平路滚阻再降，冲破 25 → 30 km/h",
         costText: "热度 18 ｜ 动手 3s",
         hypeCost: 18,
         fundsCost: 0,
         duration: 3,
-        gearText: "轮胎：公路车高压光头窄胎（无风平路正式破 25）",
+        gearText: "轮胎：公路车高压光头窄胎",
         logText: "换上高压光头窄胎，无风平路一口气甩开 25 km/h——这下没人能说顺风作弊了。",
         apply(s) {
           s.flags.hasSlickTires = true;
@@ -878,7 +1237,7 @@ body {
       user: "机械党小吴",
       prefix: "恰到第一笔广告费了？别滴花生油了，",
       bold: "去升级一套陶瓷培林轴承",
-      suffix: "，轮轴近乎零阻力，滑行能省一半力气！",
+      suffix: "，轮轴近乎零阻力，滑行省一半力气！",
       todo: {
         id: "mod_ceramic_bearing",
         source: "来自评论区 · @机械党小吴",
@@ -886,11 +1245,10 @@ body {
         action: "淘汰生锈铁珠与花生油，换装专业陶瓷培林轴承",
         effect: "轮轴近乎零阻力，滑行衰减大幅变慢",
         costText: "资金 ¥350 ｜ 改装 3s",
-        hypeCost: 0,
         fundsCost: 350,
         duration: 3,
-        gearText: "轴承：陶瓷培林轴承（空转半分钟停不下来）",
-        logText: "从花生油迈入专业机械件，轻轻一推轮子发出细密的高频嗡鸣。",
+        gearText: "轴承：陶瓷培林轴承",
+        logText: "从花生油迈入专业机械件，轻轻一推轮子发出细密高频嗡鸣。",
         apply(s) {
           s.flags.hasCeramicBearing = true;
         },
@@ -902,7 +1260,7 @@ body {
       requireWindStopped: true,
       requireFundsUnlocked: true,
       user: "修车摊老周徒弟",
-      prefix: "你现在轮子转太快，手掌已经跟不上转速了，",
+      prefix: "轮子转太快手掌跟不上转速了，",
       bold: "去修车摊焊一套手摇曲柄加自行车链条变速",
       suffix: "，靠齿轮比直接摇出竞速手摇轮椅形态！",
       todo: {
@@ -910,13 +1268,12 @@ body {
         source: "来自评论区 · @修车摊老周徒弟",
         name: "焊手摇曲柄 + 自行车链条变速",
         action: "在前架焊上手摇曲柄与多级变速链条传动（车身略增重）",
-        effect: "突破手速频率天花板，主控升级为【摇手柄】冲破 40 km/h",
-        costText: "资金 ¥650 ｜ 改装 4s",
-        hypeCost: 0,
+        effect: "突破手速频率天花板，主控升级为【摇手柄】",
+        costText: "资金 ¥650 ｜ 改装 3.5s",
         fundsCost: 650,
-        duration: 4,
-        gearText: "传动：手摇曲柄 + 自行车链条变速（主控：摇手柄）",
-        logText: "手摇曲柄焊好了！挂上高齿比摇起来，轮椅彻底脱离了双臂手速的物理瓶颈。",
+        duration: 3.5,
+        gearText: "传动：手摇曲柄 + 自行车链条变速",
+        logText: "手摇曲柄焊好了！挂上高齿比摇起来，彻底脱离双臂手速瓶颈。",
         apply(s) {
           s.flags.hasHandcrank = true;
           dom.socialPostTitle.textContent = "热门视频：《手摇曲柄实测：轮椅追平博尔特？》";
@@ -930,21 +1287,20 @@ body {
       requireWindStopped: true,
       requireFundsUnlocked: true,
       user: "野生剪辑师",
-      prefix: "路人手机拍得全糊了太亏流量！",
+      prefix: "路人手机拍糊了太亏流量！",
       bold: "买个二手运动相机再雇同学骑电动车跟拍",
       suffix: "，贴地第一视角发出去热度直接翻倍！",
       todo: {
         id: "mod_action_cam",
         source: "来自评论区 · @野生剪辑师",
         name: "二手运动相机 + 雇同学电驴跟拍",
-        action: "车架绑上二手运动相机，请同学骑电驴并排跟拍（请喝奶茶+微额分成）",
-        effect: "不直接加极速，但【热度】获取翻倍、显著减缓审美疲劳",
+        action: "车架绑运动相机，请同学骑电驴并排跟拍（微额分成）",
+        effect: "【热度】获取翻倍、显著减缓审美疲劳",
         costText: "资金 ¥800 ｜ 筹备 3s",
-        hypeCost: 0,
         fundsCost: 800,
         duration: 3,
-        gearText: "拍摄：二手运动相机 + 同学电驴跟拍（热度 ×2）",
-        logText: "同学骑着电驴在旁边举着稳定器狂喊：“慢点！我电门拧到底快追不上你了！”",
+        gearText: "拍摄：二手运动相机 + 同学电驴跟拍",
+        logText: "同学骑电驴在旁边狂喊：“慢点！我电门拧到底快追不上你了！”",
         apply(s) {
           s.flags.hasActionCam = true;
         },
@@ -958,28 +1314,27 @@ body {
       user: "手工折腾狂",
       prefix: "过 40 km/h 风阻又要炸了，",
       bold: "用硬纸箱加透明亚克力糊个土法水滴整流罩",
-      suffix: "把人罩进去，既砍风阻又能直接引爆同城二创！",
+      suffix: "把人罩进去，砍风阻还能引爆同城二创！",
       todo: {
         id: "mod_fairing",
         source: "来自评论区 · @手工折腾狂",
         name: "纸箱 + 透明亚克力土法水滴整流罩",
-        action: "把硬纸箱折弯配透明亚克力视窗，整个罩在车架外侧（视野变窄）",
-        effect: "风阻骤降冲向 46+ km/h，沙雕颜值瞬间引爆同城二创热度",
-        costText: "资金 ¥1,200 ｜ 制作 4s",
+        action: "把硬纸箱折弯配透明亚克力视窗罩在车架外（视野变窄）",
+        effect: "风阻骤降，沙雕颜值瞬间引爆同城二创热度",
+        costText: "资金 ¥1,200 ｜ 制作 3.5s",
         note: "“像坐在一个移动的巨大酸奶瓶里。”",
-        hypeCost: 0,
         fundsCost: 1200,
-        duration: 4,
-        gearText: "外壳：纸箱+亚克力水滴整流罩（“像坐在一个移动的巨大酸奶瓶里”）",
-        logText: "钻进自己糊的“巨大酸奶瓶”里，视野窄得只剩一条缝，但迎面撞墙的风声瞬间消失了！同城二创瞬间爆了！",
+        duration: 3.5,
+        gearText: "外壳：纸箱+亚克力水滴整流罩（“巨大酸奶瓶”）",
+        logText: "钻进自己糊的“巨大酸奶瓶”里，视野只剩一条缝，但迎面风墙瞬间小了一半！",
         apply(s) {
           s.flags.hasFairing = true;
           s.hype += 140;
-          dom.socialPostTitle.textContent = "热门视频：《巨大酸奶瓶飙到 46 km/h！纯手摇真行》";
+          dom.socialPostTitle.textContent = "热门视频：《巨大酸奶瓶飙到 46 km/h！纯手摇》";
           pushNews(
             "同城热搜",
             "神秘“巨大酸奶瓶”现身街头，实测极速直逼 50 km/h",
-            "网友认出这是此前超车新国标的轮椅少年，如今已升级手摇曲柄与全包手工整流罩，评论区彻底炸锅。"
+            "网友认出这是此前超车新国标的轮椅少年，如今已升级手摇曲柄与全包手工整流罩。"
           );
         },
       },
@@ -990,20 +1345,19 @@ body {
       requireWindStopped: true,
       requireFundsUnlocked: true,
       user: "轻量化死忠",
-      prefix: "纯人力想碰 50 只能榨干最后 1% 机械效率了，",
-      bold: "去淘一套二手碳纤维竞速前叉把全车极致轻量化",
+      prefix: "纯人力想碰 50 只能榨干最后 1% 效率，",
+      bold: "淘一套二手碳纤维竞速前叉把全车极致轻量化",
       suffix: "，看看人类双臂的终极极限在哪！",
       todo: {
         id: "mod_carbon_fork",
         source: "来自评论区 · @轻量化死忠",
         name: "二手碳纤维竞速前叉 & 全车极致轻量化",
-        action: "换装二手碳纤维前叉并打孔减重，把人力传动刚性压榨到极致",
-        effect: "减重与刚性拉满，靠双臂摇到极限硬顶上 50 km/h",
-        costText: "资金 ¥2,000 ｜ 改装 5s",
-        hypeCost: 0,
+        action: "换装二手碳纤维前叉并打孔减重，压榨人力传动刚性",
+        effect: "减重与刚性拉满，硬顶纯人力 50 km/h 天花板",
+        costText: "资金 ¥2,000 ｜ 改装 4s",
         fundsCost: 2000,
-        duration: 5,
-        gearText: "车架：二手碳纤维前叉 & 极致轻量化（纯人力终极形态）",
+        duration: 4,
+        gearText: "车架：二手碳纤维前叉 & 极致轻量化",
         logText: "最后一颗螺丝拧紧。全车轻得像一根羽毛——接下来，全凭双臂把纯人力推到头。",
         apply(s) {
           s.flags.hasCarbonFork = true;
@@ -1013,121 +1367,502 @@ body {
   ];
 
   // =========================================================================
-  // 4. Stage 1A~1C 单兵摸索期【灵感本】项目（严格逐条触发）
+  // 5. Stage 2A 常规电摩 Panel 改装件（手机减负：不挤占手机消息）+ 互斥路线 + 整活偏方
   // =========================================================================
-  const SOLO_PROJECTS = {
-    wrap_towel: {
-      id: "wrap_towel",
-      source: "自己的念头",
-      name: "缠旧毛巾与胶带",
-      action: "把旧毛巾剪成条缠在手掌和推环上，用胶带一圈圈绑紧",
-      effect: "手掌发热减半，冷却小幅缩短",
-      costText: "需累计徒手推轮 10 次",
-      canExecute(s) {
-        return s.pushCount >= 10;
-      },
-      missingText(s) {
-        return `还需推 ${Math.max(0, 10 - s.pushCount)} 次`;
-      },
-      duration: 2.5,
-      gearText: "手部：旧毛巾条与胶带（糙了点，但手没那么烫了）",
-      logText: "手上缠满了旧毛巾和胶带，发力时不再那么灼痛了。",
+  const STAGE2A_PANEL_ITEMS = {
+    quanshun_motor: {
+      id: "quanshun_motor",
+      source: "电驱 Panel · 常规改装",
+      name: "【全顺】宽磁钢瓦片电机",
+      action: "将报废电摩小电机升级为全顺宽磁钢瓦片轮毂电机",
+      effect: "轮端扭矩与加速响应大幅飙升",
+      costText: "资金 ¥1,600 ｜ 改装 3.5s",
+      note: "“万物皆可全顺，不装瓦片，出门白干。”",
+      fundsCost: 1600,
+      duration: 3.5,
+      gearText: "电机：全顺宽磁钢瓦片电机",
+      logText: "全顺瓦片电机上车，一拧电门推背感直接把人按进蓝帆布椅背里。",
       apply(s) {
-        s.flags.wrappedTowel = true;
+        s.flags.hasQuanshun = true;
       },
     },
-    clean_mud: {
-      id: "clean_mud",
-      source: "痛点：轮轴发涩咯吱响",
-      name: "清理轮轴油泥",
-      action: "从阳台工具箱翻出螺丝刀和破布，停下来把轮轴里的头发油泥刮干净",
-      effect: "滚动衰减降低（但干磨的轴承还是有点响）",
-      costText: "免费 ｜ 停下来折腾 4s",
+    lithium_battery: {
+      id: "lithium_battery",
+      source: "电驱 Panel · 常规改装",
+      name: "72V / 96V 大锂电【无损直上】+ 风冷散热片",
+      action: "把超大号锂电池包塞进车底并加装铝制风冷散热片",
+      effect: "最大输出功率拉高，散热与耐热上限提升",
+      costText: "资金 ¥2,400 ｜ 改装 4s",
+      note: "“卖家说无损直上，最后全靠角磨机硬切车架塞进去的。”",
+      fundsCost: 2400,
       duration: 4,
-      gearText: "轮轴：已清理多年积灰与油泥",
-      logText: "抠出一大团混着头发的黑油泥，轮子转起来轻松不少，但干磨的轴承还在吱呀响。",
+      gearText: "电池：72V/96V 大锂电（角磨机切架直上）+ 风冷散热片",
+      logText: "火花四溅切完车架，超大块 96V 锂电总算“无损直上”塞进去了。",
       apply(s) {
-        s.flags.cleanedMud = true;
+        s.flags.hasBigBattery = true;
       },
     },
-    add_oil: {
-      id: "add_oil",
-      source: "痛点：干磨还是太涩",
-      name: "滴缝纫机油 / 炒菜油",
-      action: "溜进厨房舀了点花生油，小心滴进生锈的轴承缝里",
-      effect: "瞬间丝滑，滑行时间明显延长",
-      costText: "免费 ｜ 折腾 3s",
+    lande_controller: {
+      id: "lande_controller",
+      exclusiveGroup: "controller_choice",
+      source: "电驱 Panel · 正规电控（二选一）",
+      name: "蓝德系可编程 FOC 电控（稳健路线）",
+      action: "购入正规大厂蓝德可编程 FOC 控制器替换原装电控",
+      effect: "输出线性稳健，100% 过热仅常规 4s 保护，绝不炸控",
+      costText: "资金 ¥3,600 ｜ 接线 3.5s",
+      fundsCost: 3600,
+      duration: 3.5,
+      gearText: "电控：蓝德系正规 FOC 控制器",
+      logText: "装上正规蓝德电控，电流输出顺滑线性，安心拧到底。",
+      apply(s) {
+        s.flags.controllerType = "lande";
+        removeExclusiveSiblings("controller_choice", "lande_controller");
+      },
+    },
+    rebuild_legit_kit: {
+      id: "rebuild_legit_kit",
+      source: "电驱 Panel · 交学费后重建",
+      name: "重购正规三件套（全顺瓦片 + 96V 锂电 + 蓝德控）",
+      action: "含泪买齐正规全顺电机、大锂电与蓝德 FOC 控制器，彻底告别炸控",
+      effect: "恢复并超越炸控前全部电驱性能，不再炸三件套",
+      costText: "资金 ¥4,800 ｜ 重装 4s",
+      note: "“电摩圈成人礼：不烧控，不电摩。”",
+      fundsCost: 4800,
+      duration: 4,
+      gearText: "电驱重装：正规全顺瓦片 + 96V 锂电 + 蓝德 FOC 电控",
+      logText: "交完这笔昂贵的学费，正规三件套终于稳稳装上了车。",
+      apply(s) {
+        s.flags.hasQuanshun = true;
+        s.flags.hasBigBattery = true;
+        s.flags.controllerType = "lande";
+        s.flags.pioneerBurned = false;
+      },
+    },
+    bluetooth_weakflux: {
+      id: "bluetooth_weakflux",
+      source: "电驱 Panel · 常规调优",
+      name: "蓝牙【调参 + 开弱磁】",
+      action: "连上手机蓝牙调高母线电流与弱磁角度，强行榨干电机极速",
+      effect: "电机极速大幅拉升（代价：高负载温升变快）",
+      costText: "资金 ¥2,800 ｜ 调试 3s",
+      fundsCost: 2800,
       duration: 3,
-      gearText: "润滑：家用花生油（推起来带点香味）",
-      logText: "轴承一下子顺滑得不像话，楼道里飘起一阵淡淡的花生油味。",
+      gearText: "调校：蓝牙开弱磁（极速拉满，发热量略升）",
+      logText: "拉高弱磁曲线保存参数——电机声浪瞬间尖锐了一个八度。",
       apply(s) {
-        s.flags.addedOil = true;
-        triggerDadOilMessage();
+        s.flags.hasWeakFlux = true;
       },
     },
-    pump_tire: {
-      id: "pump_tire",
-      source: "痛点：轮胎软绵绵像骑在沙滩上",
-      name: "去楼下修车摊打满气",
-      action: "推到楼下修车摊，让老板把两条轮胎打到硬邦邦",
-      effect: "从软胎肉感变成硬胎弹跳，滚动阻力大幅下降",
-      costText: "免费 ｜ 折腾 3.5s",
-      duration: 3.5,
-      gearText: "胎压：修车摊打满高压气（过砖缝有点颠，但真省力）",
-      logText: "打满气一上路，轮胎变得又硬又弹，推一把能自己溜出十几米。",
-      apply(s) {
-        s.flags.pumpedTire = true;
-      },
-    },
-    strip_weight: {
-      id: "strip_weight",
-      source: "痛点：起步还是太沉",
-      name: "拆掉多余部件",
-      action: "拿扳手拆掉用不上的侧扶手、挂钩和厚脚踏垫（不可逆外观变化）",
-      effect: "车身明显减重，起步加速变轻快",
-      costText: "不可逆减重 ｜ 折腾 3.5s",
-      duration: 3.5,
-      gearText: "车架：已拆掉扶手、挂钩与厚垫（极简轻量化）",
-      logText: "拆下来一堆零碎堆在墙角。低头看了眼空着的脚踏板，还是留着它吧。推起来轻快多了。",
-      apply(s) {
-        s.flags.strippedWeight = true;
-      },
-    },
-    big_wheels: {
-      id: "big_wheels",
-      source: "痛点：小轮圈转速到顶，手速跟不上",
-      name: "淘二手自行车大轮圈",
-      action: "在修车摊角落淘来一对大直径二手自行车轮圈改上主轮",
-      effect: "单次推进距离大增，直冲 16+ km/h",
-      costText: "零花钱积蓄 ｜ 改装 4s",
+    battleship_swingarm: {
+      id: "battleship_swingarm",
+      source: "电驱 Panel · 机械加固",
+      name: "加装【军舰后摇臂】（加长 CNC 军舰平叉）",
+      action: "把后轮轴距拉长，换装粗壮 CNC 铝合金军舰平叉",
+      effect: "压住大扭矩起步翘头与高速摆尾，稳定性大增",
+      costText: "资金 ¥3,400 ｜ 安装 4s",
+      note: "“看着像战列舰，装在二手轮椅后面居然莫名合理。”",
+      fundsCost: 3400,
       duration: 4,
-      gearText: "主轮：二手大直径自行车轮圈（一圈顶以前一圈半）",
-      logText: "换上大轮圈之后重心高了一截，每推一下都能感觉整个轮椅蹿出去一大段。",
+      gearText: "后叉：加长 CNC 军舰后摇臂",
+      logText: "军舰后摇臂一装，整辆轮椅的气场从代步工具变成了街头怪兽。",
       apply(s) {
-        s.flags.bigWheels = true;
+        s.flags.hasSwingarm = true;
       },
     },
-    learn_tuck: {
-      id: "learn_tuck",
-      source: "痛点：空气像墙一样顶着我",
-      name: "俯身趴低破风",
-      action: "把上半身死死压低贴近膝盖，尽量缩小迎风面积",
-      effect: "解锁【俯身趴低】姿势切换，风阻立刻下降",
-      costText: "免费 ｜ 练习 2.5s",
-      duration: 2.5,
-      gearText: "姿势：掌握俯身趴低破风",
-      logText: "压低身子的一瞬间，胸口那堵空气墙裂开了一道缝，呼啸的风从头顶滑过去。",
+    shell_delivery_box: {
+      id: "shell_delivery_box",
+      exclusiveGroup: "stage2a_shell",
+      source: "互斥路线 A · 沙雕流量流",
+      name: "外卖箱 + 铁皮土法全包围",
+      action: "拆俩大号外卖箱拼废铁皮糊成抽象战斗全包围壳",
+      effect: "造价极低、热度获取 +60%，减阻一般且高速微晃",
+      costText: "资金 ¥1,500 ｜ 组装 3s",
+      fundsCost: 1500,
+      duration: 3,
+      gearText: "外壳：外卖箱+铁皮土法全包围（热度 +60%）",
+      logText: "路人隔着三条街都能认出这个会飞的巨大外卖箱，直播间弹幕笑疯了。",
       apply(s) {
-        s.flags.tuckUnlocked = true;
-        s.posture = "tuck";
-        dom.tuckBtn.classList.remove("hidden");
-        updatePostureButtons();
+        s.flags.shellRoute = "delivery";
+        removeExclusiveSiblings("stage2a_shell", "shell_delivery_box");
+      },
+    },
+    shell_fiberglass: {
+      id: "shell_fiberglass",
+      exclusiveGroup: "stage2a_shell",
+      source: "互斥路线 B · 硬核工程流",
+      name: "汽修厂定做玻璃钢空气导流罩",
+      action: "去汽修厂量尺寸开模，定做流线型玻璃钢全车导流罩",
+      effect: "风阻系数显著下降，直指破百（无沙雕热度加成）",
+      costText: "资金 ¥5,500 ｜ 施工 4.5s",
+      fundsCost: 5500,
+      duration: 4.5,
+      gearText: "外壳：汽修厂定做玻璃钢流线导流罩",
+      logText: "玻璃钢导流罩严丝合缝扣上车身，破风声低沉得像一发贴地子弹。",
+      apply(s) {
+        s.flags.shellRoute = "fiberglass";
+        removeExclusiveSiblings("stage2a_shell", "shell_fiberglass");
+      },
+    },
+    kart_slicks_cage: {
+      id: "kart_slicks_cage",
+      source: "电驱 Panel · 破百准备",
+      name: "卡丁车热熔宽胎 + 基础防滚架",
+      action: "换装高抓地卡丁车热熔宽胎并在座椅外围焊上基础防滚架",
+      effect: "抓地力大增，一举轰破 100 km/h 高速门槛（依然不装刹车）",
+      costText: "资金 ¥5,200 ｜ 施工 4.5s",
+      fundsCost: 5200,
+      duration: 4.5,
+      gearText: "轮胎与安全：卡丁车热熔宽胎 + 基础防滚架（无刹车）",
+      logText: "热熔宽胎咬死柏油路，基础防滚架把蓝帆布罩在中央——准备冲破 100 km/h！",
+      apply(s) {
+        s.flags.hasKartTires = true;
+      },
+    },
+    gimmick_co2: {
+      id: "gimmick_co2",
+      source: "整活偏方 · 评论区乱入",
+      name: "车尾绑俩二氧化碳灭火器喷射",
+      action: "在车尾焊俩铁箍绑上二氧化碳灭火器，接拉线随时喷射",
+      effect: "解锁【喷射二氧化碳灭火器】：瞬冲 +18 km/h、热度暴涨 250%（4s后烤糊帆布修车 6s）",
+      costText: "资金 ¥1,200 ｜ 动手 2.5s",
+      fundsCost: 1200,
+      duration: 2.5,
+      gearText: "整活装置：车尾双二氧化碳灭火器（随时可喷）",
+      logText: "两只红彤彤的灭火器绑在椅背后面——安全感为零，节目效果满分。",
+      apply(s) {
+        s.flags.hasCo2Boost = true;
+        dom.boostRow.classList.remove("hidden");
+        dom.co2Btn.classList.remove("hidden");
       },
     },
   };
 
   // =========================================================================
-  // 5. 状态结构
+  // 6. Stage 2B & 2C 【工程立项单】（100 km/h 以上正式启用硬核 Trade-off 卡片）
+  // =========================================================================
+  const ENGINEERING_PROJECTS = {
+    tubular_frame: {
+      id: "tubular_frame",
+      isEngineering: true,
+      source: "修车铺大佬 · 机械老炮",
+      name: "[私信立项] 重构载具骨架（高刚性管阵车架）",
+      scheme: "废弃原厂细钢管，用高强度铬钼钢管重新焊接管阵编织主车架，中央保留原装蓝帆布座椅",
+      impacts: [
+        "稳定性：大幅缓解电摩段死亡摇摆（阈值 → 125 km/h）",
+        "整备质量：+14.0 kg（为挂载燃油机留出刚性空间）",
+        "结构：蓝帆布座椅死死焊在管阵正中",
+      ],
+      prereqText: "历史最高速度 ≥ 100 km/h",
+      fundsCost: 8500,
+      duration: 5.5,
+      gearText: "车架：高刚性管阵编织骨架（正中焊着蓝帆布座椅）",
+      logText: "管阵车架焊完那一刻，轮椅终于有了承受百公里以上冲击的脊梁。",
+      apply(s) {
+        s.flags.hasTubularFrame = true;
+      },
+    },
+    cbr650r_engine: {
+      id: "cbr650r_engine",
+      isEngineering: true,
+      source: "修车铺大佬 · 机械老炮",
+      name: "[私信立项] 移植拆车本田 CBR650R 直列四缸发动机",
+      scheme: "告别电摩后段疲软，把拆车本田 CBR650R 649cc 直列四缸高转引擎焊入后置车架",
+      impacts: [
+        "轮端动力：跃升至 70 kW 级四缸高转轰鸣",
+        "主控演化：【拧电门】升级为【轰油门】（红线发抖爆发）",
+        "整备质量：+52.0 kg（初段略沉，后段绵延不绝）",
+      ],
+      prereqText: "已完成【重构载具骨架】",
+      fundsCost: 14000,
+      duration: 6.5,
+      note: "“这是一台好发动机。”",
+      gearText: "引擎：本田 CBR650R 直列四缸发动机（“这是一台好发动机。”）",
+      logText: "点火的一瞬间，直列四缸绵密高亢的哨声震彻整条街。这是一台好发动机。",
+      apply(s) {
+        s.flags.hasCbrEngine = true;
+        s.motorHolding = false;
+        dom.socialPostTitle.textContent = "直播热搜：《四缸天籁！本田 CBR650R 焊进二手轮椅》";
+        triggerFlashOnce(dom.pushBtn);
+      },
+    },
+    ae86_challenge: {
+      id: "ae86_challenge",
+      isEngineering: true,
+      source: "挑战邀约 · @秋名山送豆腐的",
+      name: "[私信踢馆] 晚十点盘山公路 · AE86 极速对决",
+      scheme: "接战后开启 15 秒山道冲刺对决：需在 15 秒内冲破 138 km/h 且期间不触发过热或死亡摇摆检修",
+      impacts: [
+        "胜出回报：爆出热搜《把 AE86 甩进后视镜》+ 热度 +600 + 奖金 ¥12,000 + 战利品贴纸",
+        "惜败容错：不毁档，调好车后可随时复战",
+      ],
+      prereqText: "准备好随时开跑（不消耗资金）",
+      fundsCost: 0,
+      duration: 0,
+      btnLabel: "接受邀战（开跑 15s）",
+      isChallenge: true,
+      apply() {
+        startAe86Challenge();
+      },
+    },
+    steering_damper: {
+      id: "steering_damper",
+      isEngineering: true,
+      source: "车辆工程系大三 · @阿泽",
+      name: "[私信立项] 前叉几何角微调 & 方向钛尺",
+      scheme: "将前轮前叉后倾角增加 4°，加装方向钛尺抑制高速甩头与高频共振",
+      impacts: [
+        "稳定性：死亡摇摆阈值 115 → 175 km/h",
+        "整备质量：+3.2 kg（轻微拖慢初段加速）",
+        "风阻系数：无明显变化",
+      ],
+      prereqText: "当前历史最高车速 ≥ 110 km/h",
+      fundsCost: 1800,
+      duration: 6,
+      note: "“钛尺一装，神仙难挡；别人装它图帅，你装它保命。”",
+      gearText: "转向阻尼：前叉后倾角 +4° & 方向钛尺",
+      logText: "装完方向钛尺试了一把 150 km/h，前轮稳得像钉在轨道上。",
+      apply(s) {
+        s.flags.hasTitaniumDamper = true;
+      },
+    },
+    red_valve_paint: {
+      id: "red_valve_paint",
+      isEngineering: true,
+      source: "冷幽默整活 · 评论区起哄",
+      name: "[整活立项] 信仰红头喷漆",
+      scheme: "花 50 块钱买罐自喷红漆，把 CBR650R 气门室盖喷成高贵红头",
+      impacts: [
+        "轮端动力：+0.0 kW（纯心理马力 +20 匹）",
+        "流量加成：永久热度获取 +40%",
+      ],
+      prereqText: "已移植 CBR650R 发动机",
+      fundsCost: 50,
+      duration: 1.5,
+      note: "“万物皆可红头，气门室盖一红，马力自动加二十匹。”",
+      gearText: "涂装：信仰红头气门室盖（+0.0 kW，热度 +40%）",
+      logText: "喷完红头漆拍了张特写发出去，评论区齐刷刷敲出“红头信仰，无价”。",
+      apply(s) {
+        s.flags.hasRedPaint = true;
+        s.hype += 120;
+      },
+    },
+    forged_ohlins: {
+      id: "forged_ohlins",
+      isEngineering: true,
+      source: "修车铺大佬 · 机械老炮",
+      name: "[私信立项] 轻量化锻造轮毂 & 奥林斯“黄金圣斗士”避震",
+      scheme: "换装轻量化锻造轮毂防高速炸圈，配顶级奥林斯避震牢牢咬住地面（绝不装刹车）",
+      impacts: [
+        "抓地与减震：抓地力 → 96%，死亡摇摆阈值 → 205 km/h",
+        "整备质量：-6.5 kg（簧下质量暴降）",
+        "刹车系统：无（永远前进）",
+      ],
+      prereqText: "历史最高速度 ≥ 150 km/h",
+      fundsCost: 22000,
+      duration: 6,
+      note: "“车五万改十万，这下真给本田打工了。”",
+      gearText: "行走系统：轻量化锻造轮毂 + 奥林斯“黄金圣斗士”避震",
+      logText: "金灿灿的奥林斯避震装上车那一刻，过弯过坎稳如贴地。",
+      apply(s) {
+        s.flags.hasOhlins = true;
+      },
+    },
+    gimmick_antilag: {
+      id: "gimmick_antilag",
+      isEngineering: true,
+      source: "整活偏方 · 评论区乱入",
+      name: "[高风险偏方] 直通排气偏时点火（放炮喷蓝火）",
+      scheme: "刷入直通排气偏时点火程序，松油门回火砰砰放炮喷出 1 米蓝火",
+      impacts: [
+        "流量爆发：热度获取 +180%",
+        "副作用：发动机升温加快 +25%，偶发回火停机检修 4s",
+      ],
+      prereqText: "已移植 CBR650R 发动机",
+      fundsCost: 6500,
+      duration: 3,
+      gearText: "排气：直通偏时点火（1 米蓝火，热度 +180%）",
+      logText: "松油门瞬间车尾砰砰炸出一米蓝火，直播间瞬间刷满“卧槽放炮了”。",
+      apply(s) {
+        s.flags.hasAntilag = true;
+        s.hype += 320;
+      },
+    },
+    supercharger_h2r: {
+      id: "supercharger_h2r",
+      isEngineering: true,
+      exclusiveGroup: "forced_induction",
+      source: "互斥路线 A · @阿泽 联合立项",
+      name: "[私信立项] 机械增压（致敬川崎 H2R 理念）",
+      scheme: "由曲轴直接驱动离心式机械增压器，无涡轮迟滞、中段线性暴躁推背",
+      impacts: [
+        "轮端动力：+58 kW 瞬时线性爆发（零迟滞）",
+        "高转权衡：吃掉少量高转功率，但温控更线性易控",
+        "整备质量：+8.5 kg",
+      ],
+      prereqText: "已装奥林斯避震与锻造轮毂",
+      fundsCost: 32000,
+      duration: 6.5,
+      gearText: "进气：曲轴直驱机械增压（H2R 理念）",
+      logText: "机械增压器尖锐的金属哨声与四缸交织在一起，油门随踩随有！",
+      apply(s) {
+        s.flags.inductionType = "supercharger";
+        removeExclusiveSiblings("forced_induction", "supercharger_h2r");
+      },
+    },
+    turbo_intercooler: {
+      id: "turbo_intercooler",
+      isEngineering: true,
+      exclusiveGroup: "forced_induction",
+      source: "互斥路线 B · @阿泽 联合立项",
+      name: "[私信立项] 大号涡轮增压（Turbo）+ 中冷器",
+      scheme: "加装大号废气涡轮与前置中冷器，高转起压瞬间暴力爆发（松油门泄压阀“呲——”）",
+      impacts: [
+        "轮端动力：+72 kW 高转暴力起压爆发",
+        "副作用：短暂涡轮迟滞 + 升温更快",
+        "整备质量：+10.2 kg",
+      ],
+      prereqText: "已装奥林斯避震与锻造轮毂",
+      fundsCost: 34000,
+      duration: 6.5,
+      gearText: "进气：大号涡轮增压 + 中冷器（松油门自带“呲——”声）",
+      logText: "涡轮起压那一秒像被人从背后猛踹一脚，松油门一声清脆的“呲——”传遍全场。",
+      apply(s) {
+        s.flags.inductionType = "turbo";
+        removeExclusiveSiblings("forced_induction", "turbo_intercooler");
+      },
+    },
+    gimmick_nos: {
+      id: "gimmick_nos",
+      isEngineering: true,
+      source: "高风险偏方 · 评论区起哄",
+      name: "[高风险偏方] NOS 氮气加速（笑气瓶）",
+      scheme: "座椅旁挂上一瓶亮蓝色一氧化二氮气瓶，一键触发《速激》一秒真男人",
+      impacts: [
+        "解锁【喷射 NOS 氮气】：瞬冲 +35 km/h + 巨额热度",
+        "风险：高负载使用触发 DANGER TO MANIFOLD! 检修 6s",
+      ],
+      prereqText: "历史最高速度 ≥ 190 km/h",
+      fundsCost: 9000,
+      duration: 3,
+      gearText: "增压偏方：NOS 氮气加速笑气瓶",
+      logText: "蓝瓶子挂在蓝帆布旁边，随时准备按下那颗一秒真男人按钮。",
+      apply(s) {
+        s.flags.hasNosBoost = true;
+        dom.boostRow.classList.remove("hidden");
+        dom.nosBtn.classList.remove("hidden");
+      },
+    },
+
+    // Stage 2C：手绘老头（纽维）F1 混动与空力巅峰
+    f1_wings: {
+      id: "f1_wings",
+      isEngineering: true,
+      source: "退役空力工程师 · 手绘老头",
+      name: "[私信立项] F1 碳纤维前翼 & 可调尾翼",
+      scheme: "按老头铅笔手绘流线图定做碳纤维前翼与可调尾翼，把抬头升力逆转为贴地下压力",
+      impacts: [
+        "解锁唯一滑块：【尾翼下压力倾角】（低阻极速 ↔ 高下压贴地）",
+        "稳定性：彻底压住 220+ km/h 车头发飘",
+        "风阻系数：随尾翼倾角实时浮动",
+      ],
+      prereqText: "历史最高速度 ≥ 210 km/h",
+      fundsCost: 48000,
+      duration: 6.5,
+      note: "“电脑只会算旧答案，拿铅笔画才能看见风。”",
+      gearText: "空力套件：手绘老头定制 F1 碳纤维前翼 & 可调尾翼",
+      logText: "装上 F1 尾翼后，【尾翼下压力倾角】滑块接入主控台——现在，轮到你亲手驾驭空气了。",
+      apply(s) {
+        s.flags.hasF1Wings = true;
+        dom.aeroSliderWrap.classList.remove("hidden");
+        triggerFlashOnce(dom.aeroSliderWrap);
+      },
+    },
+    f1_hybrid_ers: {
+      id: "f1_hybrid_ers",
+      isEngineering: true,
+      source: "退役空力工程师 · 手绘老头",
+      name: "[私信立项] 现代 F1 混动单元：多缸高转机 + ERS 电机辅助",
+      scheme: "效仿现役 F1 架构！升级多缸高转引擎并让电机以【ERS 动能回收】形态王者归来，填平增压迟滞",
+      impacts: [
+        "轮端动力：跃升至 210 kW 混动协同爆发",
+        "新机制：松油门滑行自动回收 ERS 电量，轰油门叠满 +28% 电驱爆发",
+        "整备质量：+18.0 kg",
+      ],
+      prereqText: "已装 F1 前翼与可调尾翼",
+      fundsCost: 75000,
+      duration: 7,
+      gearText: "动力单元：现代 F1 多缸高转机 + ERS 混动动能回收",
+      logText: "电机以 F1 ERS 混动辅助的姿态杀回来了！松油门蓄能，再轰油门直接弹射冲破 300 km/h！",
+      apply(s) {
+        s.flags.hasF1Hybrid = true;
+        dom.ersMetric.classList.remove("hidden");
+      },
+    },
+    f1_venturi_floor: {
+      id: "f1_venturi_floor",
+      isEngineering: true,
+      source: "退役空力工程师 · 手绘老头",
+      name: "[私信立项] F1 地面效应文丘里底板",
+      scheme: "车底加装文丘里隧道底板，借地面效应吸住柏油路面大幅提高过 300 极限",
+      impacts: [
+        "下压力：极速下压力暴增 +140 kgf",
+        "未知风险：过 300 km/h 极易诱发 2022 同款“海豚跳”气动失速共振",
+      ],
+      prereqText: "已装 F1 混动单元",
+      fundsCost: 95000,
+      duration: 6,
+      gearText: "底板：F1 地面效应文丘里底板",
+      logText: "文丘里底板牢牢把车吸在地面上——但刚过 300 km/h，整个底盘开始像海豚一样剧烈上下弹跳！",
+      apply(s) {
+        s.flags.hasVenturiFloor = true;
+      },
+    },
+    anti_pitch_diffuser: {
+      id: "anti_pitch_diffuser",
+      isEngineering: true,
+      source: "退役空力工程师 · 手绘老头",
+      name: "[私信立项] 防抬头气动配平布局 + 大扩散器",
+      scheme: "重新校准整车气动中心与重心，加长尾部大扩散器与稳定翼面，彻底治好海豚跳",
+      impacts: [
+        "稳定性：彻底消除 300+ km/h 海豚跳颠簸",
+        "隐藏布局：整车具备不易向后翻车的稳定气动配平",
+        "下压力与风阻：地面空力臻至极致",
+      ],
+      prereqText: "已遭遇 300 km/h 海豚跳痛点",
+      fundsCost: 115000,
+      duration: 6,
+      gearText: "空力配平：防抬头气动配平 + 大扩散器（海豚跳已治愈）",
+      logText: "海豚跳瞬间消失，轮椅像刀锋一样贴着封闭跑道劈开空气。",
+      apply(s) {
+        s.flags.hasAntiPitch = true;
+      },
+    },
+    mini_jet_booster: {
+      id: "mini_jet_booster",
+      isEngineering: true,
+      source: "退役空力工程师 · 手绘老头",
+      name: "[私信立项] 车尾小型喷气发动机（陆地极速辅助推力）",
+      scheme: "在车尾焊上一台航模级大推力微型涡喷发动机，为冲击 372.5 km/h F1 极速提供陆地末端推力",
+      impacts: [
+        "三动力源同框：多缸燃油机 + ERS 电机 + 尾部小型喷气机",
+        "极速冲击：直指 372.5 km/h F1 官方极速纪录",
+        "整备质量：+24.0 kg（所有人都只当它是陆地助推器）",
+      ],
+      prereqText: "已完成防抬头气动配平",
+      fundsCost: 160000,
+      duration: 7,
+      note: "“先把地上最后几十码榨干，管它尾部喷的是什么火。”",
+      gearText: "末端助推：车尾小型涡喷发动机（三动力源同框）",
+      logText: "多缸发动机、ERS 电机、尾部小型喷气发动机同时点火轰鸣——向 372.5 km/h 发起总攻！",
+      apply(s) {
+        s.flags.hasMiniJet = true;
+        dom.socialPostTitle.textContent = "全网直播：《三动力源轮椅冲击 372.5 km/h F1 极速！》";
+      },
+    },
+  };
+
+  // =========================================================================
+  // 7. 初始状态工厂
   // =========================================================================
   function createInitialState() {
     return {
@@ -1137,22 +1872,39 @@ body {
       pushCount: 0,
       palmHeat: 0,
       lastPushTime: -10,
-
-      // 姿态："upright" | "tuck" | "sail"
       posture: "upright",
 
-      // 大风预警状态（21 -> 25 km/h）
+      // Stage 1C 大风预警
       weather: {
-        mode: "calm", // "calm" | "windy" | "ended"
+        mode: "calm",
         gustActive: false,
-        cycleTimer: 0, // 每 15s 来一波 10s 阵风（前 10s 阵风，后 15s 5级常风）
-        post25Timer: 0, // 破 25 后约 5 秒风停
+        cycleTimer: 0,
+        post25Timer: 0,
       },
 
-      // 50 km/h 电驱状态
+      // Stage 2 动力与控温
       motorHolding: false,
-      motorTemp: 28, // 28..100°C
-      motorOverheatTimer: 0,
+      engineLoad: 24, // 24..100（代表温度/负载百分比）
+      overheatTimer: 0,
+      ersCharge: 100, // 0..100
+      turboSpool: 0, // 0..1 涡轮起压
+      aeroAngle: 60, // 0..100；反转解锁后 -35..100
+      wobbleTimer: 0, // 死亡摇摆累计报警秒数（满 2s 自动断油滑行修 5s）
+      repairTimer: 0,
+      repairReason: "",
+      co2ActiveTimer: 0,
+      co2Cooldown: 0,
+      nosCooldown: 0,
+      antilagBackfireCd: 12,
+      porpoiseLogged: false,
+
+      // AE86 踢馆挑战
+      ae86Challenge: {
+        active: false,
+        remaining: 0,
+        maxDuringRun: 0,
+        won: false,
+      },
 
       // 经济与社交
       hype: 0,
@@ -1164,13 +1916,11 @@ body {
       lastPeakTime: 0,
       fatigueActive: false,
 
-      // 施工/折腾中
       busyTask: null,
-
-      // 当前已显示的纪元标尺索引
       eraIndex: -1,
 
       flags: {
+        // Stage 1
         wrappedTowel: false,
         hasGloves: false,
         cleanedMud: false,
@@ -1179,17 +1929,44 @@ body {
         strippedWeight: false,
         bigWheels: false,
         tuckUnlocked: false,
-
-        // 1D 改装
         hasSlickTires: false,
         hasCeramicBearing: false,
         hasHandcrank: false,
         hasActionCam: false,
         hasFairing: false,
         hasCarbonFork: false,
-
-        // 1E 电机
         hasMotor: false,
+
+        // Stage 2A
+        hasQuanshun: false,
+        hasBigBattery: false,
+        controllerType: null, // "pioneer" | "lande"
+        pioneerBurned: false,
+        hasWeakFlux: false,
+        hasSwingarm: false,
+        shellRoute: null, // "delivery" | "fiberglass"
+        hasKartTires: false,
+        hasCo2Boost: false,
+
+        // Stage 2B
+        hasTubularFrame: false,
+        hasCbrEngine: false,
+        hasTitaniumDamper: false,
+        hasRedPaint: false,
+        hasOhlins: false,
+        hasAntilag: false,
+        inductionType: null, // "supercharger" | "turbo"
+        hasNosBoost: false,
+
+        // Stage 2C
+        hasF1Wings: false,
+        hasF1Hybrid: false,
+        hasFerrariRainTires: false,
+        hasVenturiFloor: false,
+        hasAntiPitch: false,
+        hasMiniJet: false,
+        invertSliderUnlocked: false,
+        airborne: false,
 
         // 一次性触发锁
         towelTodoShown: false,
@@ -1213,6 +1990,41 @@ body {
         sideDealShadySent: false,
         repairBetPaid: false,
         milestone50Triggered: false,
+
+        // Stage 2 触发锁
+        s2MainRoadNews: false,
+        s2QuanshunQueued: false,
+        s2BatteryQueued: false,
+        s2ControllerChoiceSent: false,
+        s2DrinkSponsorSent: false,
+        s2WeakFluxQueued: false,
+        s2SwingarmQueued: false,
+        s2Co2Queued: false,
+        s2ShellChoiceQueued: false,
+        s2KartQueued: false,
+        s2Milestone100: false,
+        s2SecondhandBankrupt: false,
+        s2FrameQueued: false,
+        s2CbrQueued: false,
+        s2Ae86Sent: false,
+        s2DamperSent: false,
+        s2RedPaintQueued: false,
+        s2Dad150Sent: false,
+        s2OhlinsQueued: false,
+        s2CarSponsorSent: false,
+        s2AntilagQueued: false,
+        s2InductionSent: false,
+        s2NosQueued: false,
+        s2AzeFlyWarnSent: false,
+        s2NeweyIntroSent: false,
+        s2ClosedTrackNews: false,
+        s2HybridSent: false,
+        s2FerrariSent: false,
+        s2VenturiSent: false,
+        s2AntiPitchSent: false,
+        s2MiniJetSent: false,
+        s2Wall372AlarmLogged: false,
+        s2WrightHintSent: false,
       },
 
       timers: {
@@ -1220,27 +2032,20 @@ body {
         wall18: 0,
         cap21: 0,
         cap50: 0,
+        wall372: 0,
       },
 
-      // 流动评论区
       commentFeed: [],
       usedFluffTexts: {},
       spawnedIdeaIds: {},
       fluffSinceLastUseful: 0,
       nextCommentCountdown: 1.5,
 
-      // 外部待办框
       todos: [],
       completedTodoIds: {},
 
-      // 手机与日志
       activeTab: "messages",
-      unread: {
-        messages: false,
-        news: false,
-        social: false,
-        dm: false,
-      },
+      unread: { messages: false, news: false, social: false, dm: false },
       elapsed: 0,
       logs: [],
       messages: [],
@@ -1255,6 +2060,7 @@ body {
   // DOM 缓存
   const dom = {
     app: document.getElementById("app"),
+    actionBox: document.getElementById("action-box"),
     speedValue: document.getElementById("speed-value"),
     peakSpeedValue: document.getElementById("peak-speed-value"),
     eraRuler: document.getElementById("era-ruler"),
@@ -1268,6 +2074,17 @@ body {
     pushBtn: document.getElementById("push-btn"),
     tuckBtn: document.getElementById("tuck-btn"),
     sailBtn: document.getElementById("sail-btn"),
+    boostRow: document.getElementById("boost-row"),
+    co2Btn: document.getElementById("co2-btn"),
+    nosBtn: document.getElementById("nos-btn"),
+
+    aeroSliderWrap: document.getElementById("aero-slider-wrap"),
+    aeroSlider: document.getElementById("aero-slider"),
+    aeroAngleReadout: document.getElementById("aero-angle-readout"),
+    aeroLeftLabel: document.getElementById("aero-left-label"),
+
+    challengeLine: document.getElementById("challenge-line"),
+    alarmLine: document.getElementById("alarm-line"),
     busyLine: document.getElementById("busy-line"),
 
     statusMetrics: document.getElementById("status-metrics"),
@@ -1279,10 +2096,23 @@ body {
     dragValue: document.getElementById("drag-value"),
     weatherMetric: document.getElementById("weather-metric"),
     weatherValue: document.getElementById("weather-value"),
+    venueMetric: document.getElementById("venue-metric"),
+    venueValue: document.getElementById("venue-value"),
     motorPowerMetric: document.getElementById("motor-power-metric"),
     motorPowerValue: document.getElementById("motor-power-value"),
     motorTempMetric: document.getElementById("motor-temp-metric"),
     motorTempValue: document.getElementById("motor-temp-value"),
+    ersMetric: document.getElementById("ers-metric"),
+    ersValue: document.getElementById("ers-value"),
+
+    telemetryBox: document.getElementById("telemetry-box"),
+    telemetryMode: document.getElementById("telemetry-mode"),
+    teleMass: document.getElementById("tele-mass"),
+    telePower: document.getElementById("tele-power"),
+    teleCda: document.getElementById("tele-cda"),
+    teleDownforce: document.getElementById("tele-downforce"),
+    teleGrip: document.getElementById("tele-grip"),
+    teleStability: document.getElementById("tele-stability"),
 
     todoBox: document.getElementById("todo-box"),
     todoTitle: document.getElementById("todo-title"),
@@ -1329,7 +2159,7 @@ body {
   };
 
   // =========================================================================
-  // 6. 统一 1.8s 变黑反色工具（遵守 UI 修改记录）
+  // 8. 通用工具与 1.8s 变黑反色反馈
   // =========================================================================
   function triggerFlashOnce(el) {
     el.classList.remove("flash-new");
@@ -1355,7 +2185,7 @@ body {
 
   function addLog(text) {
     state.logs.unshift({ time: formatTime(state.elapsed), text });
-    if (state.logs.length > 40) state.logs.pop();
+    if (state.logs.length > 45) state.logs.pop();
     dom.logBox.classList.remove("hidden");
     renderLogs();
   }
@@ -1366,170 +2196,423 @@ body {
       .join("");
   }
 
+  function removeExclusiveSiblings(group, keptId) {
+    state.todos = state.todos.filter((t) => t.exclusiveGroup !== group || t.id === keptId);
+  }
+
   // =========================================================================
-  // 7. 物理模型（身体发热 -> 机械滚阻 -> 平方风阻/顺风兜风 -> 1D改装 -> 电驱）
+  // 9. 统一物理与遥测计算引擎（Stage 1 + Stage 2 全量严谨物理）
   // =========================================================================
-  function getPhysics() {
+  function getVehicleTelemetryAndPhysics() {
     const f = state.flags;
 
-    let cap = 6.0;
-    let baseCooldown = 0.48;
-    let pushImpulse = 1.35;
-    let rollDrag = 0.28;
-    let linearDrag = 0.16;
-    let aeroDrag = 0.0022;
-    let dragLabel = "高（干涩旧轮轴）";
+    // --- 阶段 1 基础物理 ---
+    if (!f.hasMotor) {
+      let cap = 6.0;
+      let baseCooldown = 0.48;
+      let pushImpulse = 1.35;
+      let rollDrag = 0.28;
+      let linearDrag = 0.16;
+      let aeroDrag = 0.0022;
+      let dragLabel = "高（干涩旧轮轴）";
 
-    if (f.wrappedTowel) {
-      cap = 7.0;
-      baseCooldown = 0.36;
-      pushImpulse = 1.72;
-    }
+      if (f.wrappedTowel) {
+        cap = 7.0;
+        baseCooldown = 0.36;
+        pushImpulse = 1.72;
+      }
+      if (f.hasGloves) {
+        cap = 8.6;
+        baseCooldown = 0.25;
+        pushImpulse = 1.85;
+      }
+      if (f.cleanedMud) {
+        cap = 10.2;
+        rollDrag = 0.18;
+        linearDrag = 0.11;
+        dragLabel = "中偏高（仍干磨）";
+      }
+      if (f.addedOil) {
+        cap = 11.8;
+        rollDrag = 0.12;
+        linearDrag = 0.075;
+        dragLabel = "中（花生油润滑）";
+      }
+      if (f.pumpedTire) {
+        cap = 13.8;
+        rollDrag = 0.065;
+        linearDrag = 0.052;
+        dragLabel = "较低（硬胎低滚阻）";
+      }
+      if (f.strippedWeight) {
+        cap = 15.2;
+        pushImpulse = 2.35;
+        dragLabel = "较低（轻量化车身）";
+      }
+      if (f.bigWheels) {
+        cap = 19.0;
+        baseCooldown = 0.22;
+        pushImpulse = 2.85;
+        rollDrag = 0.045;
+        linearDrag = 0.036;
+        aeroDrag = 0.0052;
+        dragLabel = "风阻吃紧（坐直迎风）";
+      }
+      if (f.hasSlickTires) {
+        cap = 29.0;
+        rollDrag = 0.032;
+        linearDrag = 0.028;
+        aeroDrag = 0.0036;
+        pushImpulse = 3.2;
+        dragLabel = "低（公路光头窄胎）";
+      }
+      if (f.hasCeramicBearing) {
+        cap = 33.2;
+        rollDrag = 0.015;
+        linearDrag = 0.016;
+        dragLabel = "极低（陶瓷培林）";
+      }
+      if (f.hasHandcrank) {
+        cap = 40.5;
+        baseCooldown = 0.17;
+        pushImpulse = 3.9;
+        dragLabel = "高齿比手摇巡航";
+      }
+      if (f.hasFairing) {
+        cap = 45.8;
+        aeroDrag *= 0.52;
+        dragLabel = "极低（水滴整流罩）";
+      }
+      if (f.hasCarbonFork) {
+        cap = 49.8;
+        pushImpulse = 4.4;
+        rollDrag *= 0.82;
+        dragLabel = "极限轻量化（纯人力顶峰）";
+      }
 
-    if (f.hasGloves) {
-      cap = 8.6;
-      baseCooldown = 0.25;
-      pushImpulse = 1.85;
-    }
-
-    if (f.cleanedMud) {
-      cap = 10.2;
-      rollDrag = 0.18;
-      linearDrag = 0.11;
-      dragLabel = "中偏高（仍干磨）";
-    }
-
-    if (f.addedOil) {
-      cap = 11.8;
-      rollDrag = 0.12;
-      linearDrag = 0.075;
-      dragLabel = "中（花生油润滑）";
-    }
-
-    if (f.pumpedTire) {
-      cap = 13.8;
-      rollDrag = 0.065;
-      linearDrag = 0.052;
-      dragLabel = "较低（硬胎低滚阻）";
-    }
-
-    if (f.strippedWeight) {
-      cap = 15.2;
-      pushImpulse = 2.35;
-      dragLabel = "较低（轻量化车身）";
-    }
-
-    if (f.bigWheels) {
-      cap = 19.0;
-      baseCooldown = 0.22;
-      pushImpulse = 2.85;
-      rollDrag = 0.045;
-      linearDrag = 0.036;
-      aeroDrag = 0.0052;
-      dragLabel = "风阻吃紧（坐直迎风）";
-    }
-
-    // 1D 机械改装阶梯
-    if (f.hasSlickTires) {
-      cap = 29.0;
-      rollDrag = 0.032;
-      linearDrag = 0.028;
-      aeroDrag = 0.0036;
-      pushImpulse = 3.2;
-      dragLabel = "低（公路光头窄胎）";
-    }
-
-    if (f.hasCeramicBearing) {
-      cap = 33.2;
-      rollDrag = 0.015;
-      linearDrag = 0.016;
-      dragLabel = "极低（陶瓷培林）";
-    }
-
-    if (f.hasHandcrank) {
-      cap = 40.5;
-      baseCooldown = 0.17;
-      pushImpulse = 3.9;
-      dragLabel = "高齿比手摇巡航";
-    }
-
-    if (f.hasFairing) {
-      cap = 45.8;
-      aeroDrag *= 0.52;
-      dragLabel = "极低（水滴整流罩）";
-    }
-
-    if (f.hasCarbonFork) {
-      cap = 49.8;
-      pushImpulse = 4.4;
-      rollDrag *= 0.82;
-      dragLabel = "极限轻量化（纯人力顶峰）";
-    }
-
-    // 姿态影响（16+ km/h 关键策略）
-    if (f.tuckUnlocked) {
-      if (state.posture === "tuck") {
-        cap += f.hasFairing ? 0.7 : 2.3;
-        aeroDrag *= 0.56;
-        if (!f.hasSlickTires) dragLabel = "低（俯身破风）";
-      } else if (state.posture === "sail") {
-        // 撑开外套在无风/迎风时阻力翻倍；在大风顺风时带来强劲推背
-        if (state.weather.mode !== "windy") {
-          aeroDrag *= 2.3;
-          cap = Math.max(12, cap - 5.0);
-          dragLabel = "极高（无风撑外套兜逆风！）";
-        } else {
-          dragLabel = state.weather.gustActive ? "顺风兜满 7 级阵风！" : "顺风兜着 5 级常风";
+      if (f.tuckUnlocked) {
+        if (state.posture === "tuck") {
+          cap += f.hasFairing ? 0.7 : 2.3;
+          aeroDrag *= 0.56;
+          if (!f.hasSlickTires) dragLabel = "低（俯身破风）";
+        } else if (state.posture === "sail") {
+          if (state.weather.mode !== "windy") {
+            aeroDrag *= 2.3;
+            cap = Math.max(12, cap - 5.0);
+            dragLabel = "极高（无风撑外套兜逆风！）";
+          } else {
+            dragLabel = state.weather.gustActive ? "顺风兜满 7 级阵风！" : "顺风兜着 5 级常风";
+          }
         }
       }
+
+      let tailwindSpeed = 0;
+      let sailFactor = 0.6;
+      if (state.weather.mode === "windy") {
+        tailwindSpeed = state.weather.gustActive ? 54 : 33;
+        if (state.posture === "sail") {
+          sailFactor = 2.85;
+          cap = Math.max(cap, state.weather.gustActive ? 28.5 : 24.4);
+        } else if (state.posture === "tuck") {
+          sailFactor = 0.45;
+          cap = Math.max(cap, state.weather.gustActive ? 23.2 : 22.0);
+        } else {
+          sailFactor = 1.05;
+          cap = Math.max(cap, state.weather.gustActive ? 24.6 : 22.8);
+        }
+      }
+
+      const heatPenalty = f.hasGloves
+        ? 0
+        : (state.palmHeat / 100) * (f.wrappedTowel ? 0.35 : 0.85);
+
+      return {
+        cap,
+        cooldown: baseCooldown + heatPenalty,
+        pushImpulse,
+        rollDrag,
+        linearDrag,
+        aeroDrag,
+        dragLabel,
+        tailwindSpeed,
+        sailFactor,
+      };
     }
 
-    // 大风预警期间顺风突破无风硬顶
-    let tailwindSpeed = 0;
-    let sailFactor = 0.6;
-    if (state.weather.mode === "windy") {
-      tailwindSpeed = state.weather.gustActive ? 54 : 33;
-      if (state.posture === "sail") {
-        sailFactor = 2.85;
-        cap = Math.max(cap, state.weather.gustActive ? 28.5 : 24.4);
-      } else if (state.posture === "tuck") {
-        sailFactor = 0.45;
-        cap = Math.max(cap, state.weather.gustActive ? 23.2 : 22.0);
+    // --- 阶段 2（50 -> 372+ km/h 动力、遥测、滑块权衡与死胡同物理） ---
+    let mass = 26.0; // kg
+    let powerKw = 1.5; // kW
+    let cda = 0.82; // m²
+    let baseCap = 58.0;
+    let accelBase = 9.5; // km/h/s 基础驱动加速度
+    let heatRate = 17.5; // %/s 升温速率
+    let coolRate = 16.0; // %/s 降温速率
+    let wobbleThreshold = 112; // km/h 死亡摇摆起点
+    let gripPct = 76;
+    let tireBar = 2.6;
+
+    // 2A 电驱升级
+    if (f.hasQuanshun) {
+      mass += 6.5;
+      powerKw += 2.8;
+      baseCap = 67.0;
+      accelBase += 3.0;
+    }
+    if (f.hasBigBattery) {
+      mass += 9.0;
+      powerKw += 2.2;
+      baseCap = Math.max(baseCap, 74.0);
+      accelBase += 2.2;
+      coolRate += 5.0;
+      heatRate -= 2.5;
+    }
+    if (f.controllerType === "pioneer") {
+      powerKw += 4.5;
+      baseCap += 14.0;
+      accelBase += 5.5;
+      heatRate += 6.5; // 狂暴但极容易顶红线炸控！
+    } else if (f.controllerType === "lande") {
+      powerKw += 3.0;
+      baseCap += 9.0;
+      accelBase += 3.2;
+      heatRate -= 1.0;
+    }
+    if (f.hasWeakFlux) {
+      baseCap += 8.5;
+      accelBase += 1.6;
+      heatRate += 3.0;
+    }
+    if (f.hasSwingarm) {
+      mass += 4.2;
+      wobbleThreshold += 10;
+      baseCap += 4.0;
+      gripPct += 4;
+    }
+    if (f.shellRoute === "delivery") {
+      mass += 2.5;
+      cda *= 0.92;
+      baseCap += 3.5;
+      wobbleThreshold -= 4;
+    } else if (f.shellRoute === "fiberglass") {
+      mass += 4.8;
+      cda *= 0.74;
+      baseCap += 9.5;
+      wobbleThreshold += 4;
+    }
+    if (f.hasKartTires) {
+      mass += 5.5;
+      gripPct = 88;
+      tireBar = 2.4;
+      wobbleThreshold += 8;
+      baseCap = Math.max(baseCap, 111.0);
+      accelBase += 2.8;
+    }
+
+    // 2B 机车燃油与机械硬改
+    if (f.hasTubularFrame) {
+      mass += 14.0;
+      wobbleThreshold = Math.max(wobbleThreshold, 132);
+      baseCap = Math.max(baseCap, 118.0);
+    }
+    if (f.hasCbrEngine) {
+      mass += 52.0;
+      powerKw = 70.0;
+      baseCap = 148.0;
+      accelBase = 24.0;
+      heatRate = 16.5;
+      coolRate = 19.0;
+    }
+    if (f.hasTitaniumDamper) {
+      mass += 3.2;
+      wobbleThreshold = 175;
+      baseCap = Math.max(baseCap, 162.0);
+    }
+    if (f.hasOhlins) {
+      mass -= 6.5;
+      gripPct = 95;
+      tireBar = 2.2;
+      wobbleThreshold = 218;
+      baseCap = Math.max(baseCap, 186.0);
+      accelBase += 3.5;
+    }
+    if (f.hasAntilag) {
+      heatRate *= 1.25;
+      accelBase += 1.8;
+    }
+    if (f.inductionType === "supercharger") {
+      mass += 8.5;
+      powerKw += 58.0;
+      baseCap = 226.0;
+      accelBase += 9.5;
+    } else if (f.inductionType === "turbo") {
+      mass += 10.2;
+      powerKw += 72.0;
+      baseCap = 232.0;
+      accelBase += 11.0;
+      heatRate += 2.5;
+    }
+
+    // 2C 现代 F1 混动、文丘里与尾部小喷气
+    if (f.hasF1Wings) {
+      mass += 9.0;
+      cda *= 0.86;
+      baseCap = Math.max(baseCap, 266.0);
+      wobbleThreshold = 245;
+    }
+    if (f.hasF1Hybrid) {
+      mass += 18.0;
+      powerKw = 215.0;
+      baseCap = Math.max(baseCap, 308.0);
+      accelBase += 10.5;
+      coolRate += 4.0;
+    }
+    if (f.hasVenturiFloor) {
+      mass += 7.0;
+      cda *= 0.92;
+      baseCap = Math.max(baseCap, 322.0);
+    }
+    if (f.hasAntiPitch) {
+      mass += 5.0;
+      cda *= 0.94;
+      baseCap = Math.max(baseCap, 344.0);
+    }
+    if (f.hasMiniJet) {
+      mass += 24.0;
+      powerKw += 115.0;
+      baseCap = 374.0;
+      accelBase += 11.0;
+    }
+
+    // 法拉利全雨胎抽象彩蛋副作用
+    if (f.hasFerrariRainTires) {
+      gripPct = 52;
+      cda *= 1.15;
+      baseCap -= 26;
+    }
+
+    // 滑块【尾翼下压力倾角】实时力学权衡（0=低阻极速，100=高下压贴地，反转后 -35..0=升力！）
+    const angle = state.aeroAngle;
+    let downforceKgf = -Math.round((state.speed * state.speed) * 0.00075); // 无翼片时随速度产生抬头升力（负值）
+    let effectiveCap = baseCap;
+    let effectiveWobble = wobbleThreshold;
+    let effectiveCda = cda;
+
+    if (f.hasF1Wings) {
+      if (angle >= 0) {
+        // 常规下压区间 0..100
+        const wingRatio = angle / 100; // 0 = 极低阻, 1 = 极高下压
+        effectiveCda = cda * (0.78 + wingRatio * 0.56);
+        const venturiBonus = f.hasVenturiFloor ? 135 : 0;
+        const speedNorm = Math.pow(state.speed / 250, 2);
+        downforceKgf = Math.round(((wingRatio * 340 - 38) + venturiBonus) * speedNorm);
+
+        // 下压力越高越稳，但诱导阻力越大、极速越低！
+        // 在 372 km/h 死胡同时：往左(<42)摇摆报警，往右(>=42)极速被诱导阻力锁死在 ~372.5！
+        effectiveWobble = (f.hasAntiPitch ? 285 : 230) + wingRatio * 185;
+        if (f.hasMiniJet) {
+          // 精确构造 372.5 km/h 左右锁死的物理死胡同
+          const dragPenalty = Math.max(0, (wingRatio - 0.32) * 58);
+          effectiveCap = 378.5 - dragPenalty;
+          effectiveWobble = 250 + wingRatio * 290; // angle < 42 时在 372 km/h 触发死亡摇摆！
+        } else {
+          effectiveCap = baseCap + (0.55 - wingRatio) * 32;
+        }
       } else {
-        sailFactor = 1.05;
-        cap = Math.max(cap, state.weather.gustActive ? 24.6 : 22.8);
+        // 破框反转攻角区间 (-35 .. -1)：化阻为升！
+        const invertRatio = Math.min(1, Math.abs(angle) / 35);
+        const speedNorm = Math.pow(state.speed / 250, 2);
+        downforceKgf = -Math.round((140 + invertRatio * 280) * speedNorm); // 强正升力
+        effectiveCda = cda * 0.72;
+        effectiveCap = f.airborne ? 468.0 : 395.0;
+        effectiveWobble = 999; // 反转起飞状态由防抬头气动配平接管
       }
     }
 
-    // 50 km/h 装上电机后进入 Stage 2 预览体验
-    if (f.hasMotor) {
-      cap = 68.0;
-      dragLabel = "电驱直出（1.5 kW 电摩电机）";
+    // 俯身姿势在未装 F1 翼片前仍可轻微减阻
+    if (f.tuckUnlocked && !f.hasF1Wings && state.posture === "tuck") {
+      effectiveCda *= 0.88;
+      effectiveCap += 3.0;
     }
 
-    let heatPenalty = 0;
-    if (!f.hasGloves) {
-      heatPenalty = (state.palmHeat / 100) * (f.wrappedTowel ? 0.35 : 0.85);
+    // 红线爆发 +20%（75% ~ 95% 区间）
+    const inRedline = state.engineLoad >= 75 && state.engineLoad <= 95 && state.motorHolding && state.overheatTimer <= 0 && state.repairTimer <= 0;
+    const redlineMult = inRedline ? 1.2 : 1.0;
+
+    // 混动 ERS 爆发
+    const ersActive = f.hasF1Hybrid && state.motorHolding && state.ersCharge > 2 && state.overheatTimer <= 0 && state.repairTimer <= 0;
+    const ersMult = ersActive ? 1.28 : 1.0;
+
+    // 涡轮起压系数
+    const turboMult = f.inductionType === "turbo" ? 0.78 + 0.34 * state.turboSpool : 1.0;
+
+    // 海豚跳判断（装文丘里底板但尚未做防抬头配平，速度 > 296 km/h）
+    const porpoising = f.hasVenturiFloor && !f.hasAntiPitch && state.speed >= 296;
+    if (porpoising) {
+      effectiveCap = Math.min(effectiveCap, 314.0);
     }
+
+    // 车身稳定性状态词
+    let stabilityText = "平稳";
+    let stabilityDanger = false;
+    if (f.airborne) {
+      stabilityText = "离地升空 · 喷气接管";
+    } else if (state.repairTimer > 0) {
+      stabilityText = "检修停机中";
+      stabilityDanger = true;
+    } else if (porpoising) {
+      stabilityText = "海豚跳剧烈颠簸!";
+      stabilityDanger = true;
+    } else if (state.speed >= effectiveWobble && state.speed >= 105) {
+      stabilityText = "死亡摇摆报警!";
+      stabilityDanger = true;
+    } else if (state.speed >= effectiveWobble - 18 && state.speed >= 95) {
+      stabilityText = "轻微发飘";
+    } else if (f.hasF1Wings && downforceKgf >= 180) {
+      stabilityText = "贴地飞行";
+    }
+
+    // 实时显示功率
+    const livePower = state.motorHolding && state.overheatTimer <= 0 && state.repairTimer <= 0
+      ? powerKw * (0.45 + 0.55 * (state.engineLoad / 100)) * redlineMult * ersMult
+      : f.hasMiniJet && state.speed > 100
+        ? 18.0
+        : 0;
+
+    // 自然阻力（永远前进不装刹车，全靠风阻滑行掉速）
+    const dragFactor = (0.0001 + effectiveCda * 0.00026) * (f.airborne ? 0.6 : 1.0);
+    const linearDrag = 0.014;
+    const rollDrag = f.airborne ? 0 : 0.25;
 
     return {
-      cap,
-      cooldown: baseCooldown + heatPenalty,
-      pushImpulse,
-      rollDrag,
+      cap: effectiveCap,
+      mass,
+      powerKw,
+      livePower,
+      cda: effectiveCda,
+      downforceKgf,
+      gripPct,
+      tireBar,
+      wobbleThreshold: effectiveWobble,
+      stabilityText,
+      stabilityDanger,
+      porpoising,
+      inRedline,
+      ersActive,
+      accel: accelBase * redlineMult * ersMult * turboMult,
+      heatRate,
+      coolRate,
+      dragFactor,
       linearDrag,
-      aeroDrag,
-      dragLabel,
-      tailwindSpeed,
-      sailFactor,
+      rollDrag,
+      dragLabel: f.airborne ? "空中喷气巡航" : `CdA ${effectiveCda.toFixed(2)} m²`,
     };
   }
 
   // =========================================================================
-  // 8. 外部独立待办框（【灵感本】 -> 【改装灵感】）
+  // 10. 外部独立待办框（灵感本 -> 改装灵感 -> 工程立项）
   // =========================================================================
   function enqueueTodo(item) {
-    if (state.completedTodoIds[item.id]) return;
+    if (state.completedTodoIds[item.id] && !item.isChallenge) return;
     if (state.todos.some((t) => t.id === item.id)) return;
 
     state.todos.push({ ...item, isNew: true });
@@ -1538,13 +2621,18 @@ body {
   }
 
   function startTodoProject(todo) {
-    if (state.busyTask) return;
+    if (state.busyTask || state.repairTimer > 0) return;
     if (todo.canExecute && !todo.canExecute(state)) return;
     if (todo.hypeCost && state.hype < todo.hypeCost) return;
     if (todo.fundsCost && state.funds < todo.fundsCost) return;
 
     if (todo.hypeCost) state.hype -= todo.hypeCost;
     if (todo.fundsCost) state.funds -= todo.fundsCost;
+
+    if (todo.isChallenge) {
+      todo.apply(state);
+      return;
+    }
 
     const duration = todo.duration || 0;
     const finish = () => {
@@ -1560,6 +2648,7 @@ body {
     if (duration <= 0) {
       finish();
     } else {
+      state.motorHolding = false;
       state.busyTask = {
         id: todo.id,
         name: todo.name,
@@ -1573,11 +2662,20 @@ body {
   }
 
   function getTodoButtonStatus(todo) {
+    if (todo.isChallenge) {
+      if (state.ae86Challenge.active) return { disabled: true, label: `对决中 ${state.ae86Challenge.remaining.toFixed(1)}s` };
+      if (state.ae86Challenge.won) return { disabled: true, label: "已击败 AE86" };
+      if (state.busyTask || state.repairTimer > 0) return { disabled: true, label: "请先完成检修/施工" };
+      return { disabled: false, label: todo.btnLabel || "接受邀战" };
+    }
     if (state.busyTask) {
       if (state.busyTask.id === todo.id) {
-        return { disabled: true, label: `进行中 ${state.busyTask.remaining.toFixed(1)}s` };
+        return { disabled: true, label: `施工中 ${state.busyTask.remaining.toFixed(1)}s` };
       }
-      return { disabled: true, label: "手头正忙" };
+      return { disabled: true, label: "施工队列占用中" };
+    }
+    if (state.repairTimer > 0) {
+      return { disabled: true, label: "车辆检修中" };
     }
     if (todo.canExecute && !todo.canExecute(state)) {
       return { disabled: true, label: todo.missingText ? todo.missingText(state) : "条件不足" };
@@ -1586,17 +2684,21 @@ body {
       return { disabled: true, label: `需要热度 ${todo.hypeCost}` };
     }
     if (todo.fundsCost && state.funds < todo.fundsCost) {
-      return { disabled: true, label: `需要 ¥${todo.fundsCost}` };
+      return { disabled: true, label: `需要 ¥${todo.fundsCost.toLocaleString("zh-CN")}` };
     }
+    if (todo.btnLabel) return { disabled: false, label: todo.btnLabel };
+    if (todo.isEngineering) return { disabled: false, label: "批准立项" };
     return { disabled: false, label: state.flags.milestone25 ? "实施改装" : "动手折腾" };
   }
 
   function renderTodos() {
     if (state.todos.length === 0) {
       dom.todoList.innerHTML = `<div class="empty-tip">${
-        state.flags.milestone25
-          ? "暂无新灵感，保持滑行留意评论区与私信。"
-          : "当前无待折腾项目。"
+        state.flags.s2Milestone100
+          ? "当前无待审批工程立项，继续拉高极速推进研发。"
+          : state.flags.milestone25
+            ? "暂无新灵感，保持滑行留意评论区与私信。"
+            : "当前无待折腾项目。"
       }</div>`;
       return;
     }
@@ -1604,7 +2706,7 @@ body {
     dom.todoList.innerHTML = "";
     for (const todo of state.todos) {
       const card = document.createElement("div");
-      card.className = "todo-card";
+      card.className = "todo-card" + (todo.isEngineering ? " engineering-card" : "");
       applyFlashIfNew(card, todo, true);
 
       const header = document.createElement("div");
@@ -1614,11 +2716,26 @@ body {
 
       const meta = document.createElement("div");
       meta.className = "todo-meta";
-      meta.innerHTML = `
-        <div><strong>行为：</strong>${todo.action}</div>
-        <div><strong>效果：</strong>${todo.effect}</div>
-        <div><strong>代价：</strong>${todo.costText}</div>
-      `;
+
+      if (todo.isEngineering) {
+        const impactsHtml = (todo.impacts || []).map((i) => `<li>${i}</li>`).join("");
+        const budgetText = todo.fundsCost > 0 ? `¥${todo.fundsCost.toLocaleString("zh-CN")}` : "免费";
+        const durText = todo.duration > 0 ? `${todo.duration} s` : "即时";
+        meta.innerHTML = `
+          <div><strong>方案：</strong>${todo.scheme}</div>
+          <div><strong>预计影响：</strong></div>
+          <ul class="todo-impacts">${impactsHtml}</ul>
+          <div><strong>前置要求：</strong>${todo.prereqText}</div>
+          <div><strong>立项预算：</strong>${budgetText} ｜ <strong>预计工期：</strong>${durText}</div>
+        `;
+      } else {
+        meta.innerHTML = `
+          <div><strong>行为：</strong>${todo.action}</div>
+          <div><strong>效果：</strong>${todo.effect}</div>
+          <div><strong>代价：</strong>${todo.costText}</div>
+        `;
+      }
+
       if (todo.note) {
         const noteEl = document.createElement("div");
         noteEl.className = "todo-note";
@@ -1661,31 +2778,50 @@ body {
     const items = [];
     const f = state.flags;
 
-    if (f.hasGloves) {
-      items.push("手部：妈妈给的骑行手套");
-    } else if (f.wrappedTowel) {
-      items.push(SOLO_PROJECTS.wrap_towel.gearText);
-    }
+    if (f.hasGloves) items.push("手部：妈妈给的骑行手套");
+    else if (f.wrappedTowel) items.push(SOLO_PROJECTS.wrap_towel.gearText);
 
-    const soloKeys = ["clean_mud", "add_oil", "pump_tire", "strip_weight", "big_wheels", "learn_tuck"];
-    for (const key of soloKeys) {
-      if (state.completedTodoIds[key]) items.push(SOLO_PROJECTS[key].gearText);
-    }
+    ["clean_mud", "add_oil", "pump_tire", "strip_weight", "big_wheels", "learn_tuck"].forEach((k) => {
+      if (state.completedTodoIds[k]) items.push(SOLO_PROJECTS[k].gearText);
+    });
 
-    if (f.milestone25) {
-      items.push("帆（回忆）：大风天撑开过一次校服外套，人生第一面帆");
-    }
+    if (f.milestone25) items.push("帆（回忆）：大风天撑开过一次校服外套，人生第一面帆");
 
     for (const idea of STAGE1D_IDEAS) {
       if (state.completedTodoIds[idea.id]) items.push(idea.todo.gearText);
     }
 
     if (f.adAccepted) {
-      items.push("贴纸：【转一转】二手平台广告贴纸（贴在靠背上）");
+      items.push(
+        f.s2SecondhandBankrupt
+          ? "贴纸：【转一转】广告贴纸（该平台已爆大瓜倒闭，贴纸已撕下）"
+          : "贴纸：【转一转】二手平台广告贴纸"
+      );
     }
 
-    if (f.hasMotor) {
-      items.push("动力：@手工梗 焊上的报废电摩 1.5 kW 电机与电控");
+    if (f.hasMotor) items.push("初阶电驱：@手工梗 焊上的报废电摩电机");
+
+    Object.values(STAGE2A_PANEL_ITEMS).forEach((item) => {
+      if (state.completedTodoIds[item.id]) items.push(item.gearText);
+    });
+    if (f.controllerType === "pioneer") {
+      items.push("电控：@铜钱叔叔 友情价【先锋电控】（危险高爆发）");
+    } else if (f.pioneerBurned) {
+      items.push("电控残骸：炸成黑炭的先锋电控三件套（已交学费）");
+    }
+
+    if (state.ae86Challenge.won) {
+      items.push("战利品贴纸：藤原豆腐店（战利品）");
+    }
+
+    Object.values(ENGINEERING_PROJECTS).forEach((proj) => {
+      if (!proj.isChallenge && state.completedTodoIds[proj.id] && proj.gearText) {
+        items.push(proj.gearText);
+      }
+    });
+
+    if (f.hasFerrariRainTires) {
+      items.push("轮胎（抽象）：意大利策略组建议的晴天全雨胎");
     }
 
     if (items.length > 0) {
@@ -1698,7 +2834,7 @@ body {
   }
 
   // =========================================================================
-  // 9. 手机界面、消息、新闻、私信与流动评论区
+  // 11. 手机应用（消息 / 新闻 / 社交媒体 / 私信）
   // =========================================================================
   function setUnread(tab, val) {
     if (val && state.activeTab === tab && state.flags.phoneUnlocked) {
@@ -1744,6 +2880,29 @@ body {
     });
     renderNews();
     setUnread("news", true);
+  }
+
+  function pushFamilyMessage(sender, text, extra) {
+    state.messages.unshift({
+      sender,
+      time: formatTime(state.elapsed),
+      text,
+      isNew: true,
+      ...(extra || {}),
+    });
+    renderMessages();
+    setUnread("messages", true);
+  }
+
+  function pushDm(dmObj) {
+    state.dms.unshift({
+      time: formatTime(state.elapsed),
+      done: false,
+      isNew: true,
+      ...dmObj,
+    });
+    renderDms();
+    setUnread("dm", true);
   }
 
   function renderMessages() {
@@ -1827,30 +2986,35 @@ body {
         card.appendChild(note);
       }
 
-      const actions = document.createElement("div");
-      actions.className = "msg-actions";
+      if (dm.actionLabel || dm.secondaryLabel) {
+        const actions = document.createElement("div");
+        actions.className = "msg-actions";
 
-      if (dm.secondaryLabel && !dm.done) {
-        const secBtn = document.createElement("button");
-        secBtn.type = "button";
-        secBtn.className = "btn btn-small";
-        secBtn.textContent = dm.secondaryLabel;
-        secBtn.addEventListener("click", () => {
-          if (!dm.done && dm.onSecondary) dm.onSecondary();
-        });
-        actions.appendChild(secBtn);
+        if (dm.secondaryLabel && !dm.done) {
+          const secBtn = document.createElement("button");
+          secBtn.type = "button";
+          secBtn.className = "btn btn-small";
+          secBtn.textContent = dm.secondaryLabel;
+          secBtn.addEventListener("click", () => {
+            if (!dm.done && dm.onSecondary) dm.onSecondary();
+          });
+          actions.appendChild(secBtn);
+        }
+
+        if (dm.actionLabel) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn btn-small";
+          btn.disabled = Boolean(dm.done);
+          btn.textContent = dm.done ? dm.doneLabel : dm.actionLabel;
+          btn.addEventListener("click", () => {
+            if (!dm.done && dm.onAction) dm.onAction();
+          });
+          actions.appendChild(btn);
+        }
+
+        card.appendChild(actions);
       }
-
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "btn btn-small";
-      btn.disabled = Boolean(dm.done);
-      btn.textContent = dm.done ? dm.doneLabel : dm.actionLabel;
-      btn.addEventListener("click", () => {
-        if (!dm.done && dm.onAction) dm.onAction();
-      });
-      actions.appendChild(btn);
-      card.appendChild(actions);
 
       dom.dmList.appendChild(card);
     }
@@ -1898,11 +3062,16 @@ body {
 
   function pickUniqueFluff() {
     const eligible = FLUFF_COMMENTS.filter(
-      (c) => state.peakSpeed >= c.minSpeed && !state.usedFluffTexts[c.text]
+      (c) =>
+        state.peakSpeed >= c.minSpeed &&
+        state.peakSpeed <= c.maxSpeed &&
+        !state.usedFluffTexts[c.text]
     );
     if (eligible.length === 0) {
+      const fallback = FLUFF_COMMENTS.filter((c) => state.peakSpeed >= c.minSpeed);
+      if (fallback.length === 0) return FLUFF_COMMENTS[0];
       state.usedFluffTexts = {};
-      return FLUFF_COMMENTS[0];
+      return fallback[Math.floor(Math.random() * fallback.length)];
     }
     const chosen = eligible[Math.floor(Math.random() * eligible.length)];
     state.usedFluffTexts[chosen.text] = true;
@@ -1920,9 +3089,7 @@ body {
     return null;
   }
 
-  // 流动评论区刷出：风停必出质疑神评 + 9:1 配比 + 教学甜头与软保底
   function spawnNextComment() {
-    // 1) 风停后必刷出“顺风作弊”质疑神评
     if (state.flags.windEnded && !state.flags.doubtCommentPosted) {
       state.flags.doubtCommentPosted = true;
       pushCommentToFeed({
@@ -1930,25 +3097,17 @@ body {
         text: "笑死，树枝都吹歪了，明显大风天顺风作弊，有本事无风再飙一次！",
         isUseful: false,
       });
-      // 紧接着 2.5 秒后弹出首条教学干货
       state.nextCommentCountdown = 2.5;
       state.fluffSinceLastUseful = 99;
       return;
     }
 
-    // 2) 检查是否有达到条件的干货建议
     const nextIdea = getNextEligibleUsefulIdea();
     let shouldSpawnUseful = false;
     if (nextIdea) {
-      if (nextIdea.id === "mod_slick_tires") {
-        // 教学首条干货紧跟质疑神评立刻出
-        shouldSpawnUseful = true;
-      } else if (state.fluffSinceLastUseful >= 3) {
-        // 软保底：最多 3 条水评必出已满足条件的干货
-        shouldSpawnUseful = true;
-      } else if (state.fluffSinceLastUseful >= 1 && Math.random() < 0.25) {
-        shouldSpawnUseful = true;
-      }
+      if (nextIdea.id === "mod_slick_tires") shouldSpawnUseful = true;
+      else if (state.fluffSinceLastUseful >= 3) shouldSpawnUseful = true;
+      else if (state.fluffSinceLastUseful >= 1 && Math.random() < 0.25) shouldSpawnUseful = true;
     }
 
     if (shouldSpawnUseful && nextIdea) {
@@ -1975,7 +3134,7 @@ body {
   }
 
   // =========================================================================
-  // 10. 关键事件触发器
+  // 12. 关键事件触发器（Stage 1 + Stage 2 全事件链）
   // =========================================================================
   function triggerMomGlovesMessage() {
     if (state.flags.phoneUnlocked) return;
@@ -1999,13 +3158,13 @@ body {
         state.palmHeat = 0;
         state.cooldownRemaining = 0;
         dom.heatMetric.classList.add("hidden");
-        addLog("戴上了妈妈给的骑行手套。手掌不再发热生疼，推起来顺滑多了。");
+        addLog("戴上了妈妈给的骑行手套。手掌不再发热生疼。");
         renderMessages();
         renderGear();
         updateStaticUI();
       },
     };
-    state.messages.push(msg);
+    state.messages.unshift(msg);
     switchTab("messages");
     addLog("手机震了一下：妈妈发来一条消息。");
   }
@@ -2013,30 +3172,16 @@ body {
   function triggerDadToolboxMessage() {
     if (state.flags.dadToolboxSent) return;
     state.flags.dadToolboxSent = true;
-    state.messages.push({
-      id: "dad_toolbox",
-      sender: "爸爸",
-      time: formatTime(state.elapsed),
-      text: "「工具箱在阳台，你要真想折腾自己试。」",
-      isNew: true,
-    });
-    renderMessages();
-    setUnread("messages", true);
-    addLog("爸爸发来消息：工具箱在阳台。");
+    pushFamilyMessage("爸爸", "「工具箱在阳台，你要真想折腾自己试。」");
   }
 
   function triggerDadOilMessage() {
     if (state.flags.dadOilSent) return;
     state.flags.dadOilSent = true;
-    state.messages.push({
-      id: "dad_oil",
-      sender: "爸爸",
-      time: formatTime(state.elapsed),
-      text: "「我闻着楼道一股花生油味儿，你这轮子转得跟古代水车似的。你要真想玩，去楼下修车摊看看胎压。」",
-      isNew: true,
-    });
-    renderMessages();
-    setUnread("messages", true);
+    pushFamilyMessage(
+      "爸爸",
+      "「我闻着楼道一股花生油味儿，你这轮子转得跟古代水车似的。你要真想玩，去楼下修车摊看看胎压。」"
+    );
   }
 
   function triggerWeatherWarning() {
@@ -2044,7 +3189,7 @@ body {
     state.flags.weatherWarningTriggered = true;
 
     state.weather.mode = "windy";
-    state.weather.gustActive = true; // 预警一来先送一波 10s 阵风，零垃圾等待
+    state.weather.gustActive = true;
     state.weather.cycleTimer = 10.0;
 
     dom.weatherPush.classList.remove("hidden");
@@ -2053,7 +3198,7 @@ body {
     dom.sailBtn.classList.remove("hidden");
     updatePostureButtons();
 
-    addLog("手机弹出【大风蓝色预警】：今日午后西北风 5 级，阵风 7 级。背后吹来了强劲的顺风！");
+    addLog("手机弹出【大风蓝色预警】：今日午后西北风 5 级，阵风 7 级。");
   }
 
   function endWindWeather() {
@@ -2066,15 +3211,11 @@ body {
     dom.gustCountdown.textContent = "无风";
     triggerFlashOnce(dom.weatherPush);
 
-    // 若仍撑着外套，自动收起避免困惑，并允许玩家看到无风实速
-    if (state.posture === "sail") {
-      state.posture = "tuck";
-    }
+    if (state.posture === "sail") state.posture = "tuck";
     dom.sailBtn.classList.add("hidden");
     updatePostureButtons();
 
-    addLog("大风停了，街道恢复无风晴天。平路速度回落到了 21 km/h 左右。");
-    // 很快刷出质疑神评
+    addLog("大风停了，街道恢复无风晴天。平路速度回落到 21 km/h 左右。");
     state.nextCommentCountdown = 1.6;
   }
 
@@ -2105,7 +3246,7 @@ body {
     );
 
     state.nextCommentCountdown = 1.2;
-    addLog("突破 25 km/h！超越新国标电动车。解锁【热度】、【新闻】与【社交媒体】，第 1 个粉丝关注了你。");
+    addLog("突破 25 km/h！超越新国标电动车。解锁【热度】、【新闻】与【社交媒体】。");
   }
 
   function triggerMilestone30() {
@@ -2114,7 +3255,6 @@ body {
 
     dom.tabDm.classList.remove("hidden");
     triggerFlashOnce(dom.tabDm);
-    setUnread("dm", true);
 
     pushNews(
       "同城热点",
@@ -2125,105 +3265,77 @@ body {
     const dm = {
       id: "dm_secondhand",
       sender: "转一转二手平台（官方商务）",
-      time: formatTime(state.elapsed),
-      text: "「同学你好！看到你轮椅超新国标的视频爆了！我们是【转一转】二手交易平台，大品牌口碑响当当——只要在靠背贴一张我们的广告贴纸，我们立刻打款 ¥500 作为你的第一笔改装经费！」",
+      text: "「同学你好！看到你轮椅超新国标的视频爆了！我们是【转一转】二手交易平台，只要在靠背贴一张我们的广告贴纸，我们立刻打款 ¥500 作为你的第一笔改装经费！」",
       actionLabel: "接受代言（+¥500）",
       doneLabel: "已接受代言（¥500 已到账）",
-      done: false,
-      isNew: true,
       onAction() {
         dm.done = true;
         state.flags.adAccepted = true;
         state.funds += 500;
         dom.fundsCell.classList.remove("hidden");
-        addLog("接下【转一转】二手平台广告，解锁【资金】并到账 ¥500！平台流量分成开始进账。");
+        addLog("接下【转一转】二手平台广告，解锁【资金】并到账 ¥500！平台流量分成启动。");
         renderDms();
         renderGear();
         updateStaticUI();
       },
     };
-    state.dms.unshift(dm);
-    renderDms();
-    addLog("突破 30 km/h！手机收到第一条商业【私信】。");
+    pushDm(dm);
   }
 
-  // 轻策略小商单 1：正规修车铺对赌赞助（35 km/h 解锁）
   function triggerRepairShopSponsor() {
     if (state.flags.sideDealRepairSent) return;
     state.flags.sideDealRepairSent = true;
-
     const dm = {
       id: "dm_repair_sponsor",
       sender: "楼下老周修车铺",
-      time: formatTime(state.elapsed),
-      text: "「小伙子，你带火了咱这条街！我先赞助你 ¥450 买零件；要是你真能靠手摇冲破 42 km/h，叔再给你补发 ¥500 奖金！」",
+      text: "「小伙子，你带火了咱这条街！叔先赞助你 ¥450 买零件；要是你真能靠手摇冲破 42 km/h，再给你补发 ¥500 奖金！」",
       subNote: "正规赞助：+¥450，热度 +25；破 42 km/h 自动追加 ¥500",
       actionLabel: "接受赞助",
       doneLabel: "已接受（破 42 km/h 领追加奖金）",
-      done: false,
-      isNew: true,
       onAction() {
         dm.done = true;
         state.funds += 450;
         state.hype += 25;
-        addLog("收下老周修车铺 ¥450 正规赞助！若冲破 42 km/h 还有 ¥500 对赌奖金。");
         if (state.peakSpeed >= 42.0 && !state.flags.repairBetPaid) {
           state.flags.repairBetPaid = true;
           state.funds += 500;
           dm.doneLabel = "已达成 42 km/h（+¥950 全额到账）";
-          addLog("已破 42 km/h！老周痛快把 ¥500 对赌奖金一并打过来了！");
         }
+        addLog("收下老周修车铺的正规赞助！");
         renderDms();
       },
     };
-    state.dms.unshift(dm);
-    renderDms();
-    setUnread("dm", true);
+    pushDm(dm);
   }
 
-  // 轻策略小商单 2：抽象快钱商单（42 km/h 缺钱救急 vs 掉口碑取舍）
   function triggerShadySponsor() {
     if (state.flags.sideDealShadySent) return;
     state.flags.sideDealShadySent = true;
-
     const dm = {
       id: "dm_shady_ad",
       sender: "极速增高鞋垫微商",
-      time: formatTime(state.elapsed),
       text: "「小网红合作不？视频开头念一句我们的增高鞋垫广告，马上给你转 ¥650 快钱！」",
-      subNote: "快钱商单：立刻 +¥650，但会扣除 30% 当前热度（可拒绝保口碑）",
-      actionLabel: "恰这波快钱（+¥650 / -30%热度）",
+      subNote: "快钱商单：立刻 +¥650，但扣除 30% 当前热度",
+      actionLabel: "恰快钱（+¥650 / -30%热度）",
       secondaryLabel: "拒绝（保口碑，热度 +30）",
-      doneLabel: "已处理",
-      done: false,
-      isNew: true,
       onAction() {
         dm.done = true;
-        dm.doneLabel = "已接单（+¥650，评论区吐槽恰烂钱）";
+        dm.doneLabel = "已接单（+¥650，评论区狂刷太抽象）";
         state.funds += 650;
-        state.hype = Math.max(10, state.hype * 0.7);
-        addLog("接了抽象鞋垫商单拿到 ¥650 应急，评论区刷了一屏“你坐轮椅接增高鞋垫？？”热度跌了 30%。");
-        pushCommentToFeed({
-          user: "热心吃瓜群众",
-          text: "哈哈哈哈救命，轮椅少年接增高鞋垫广告，太抽象了！",
-          isUseful: false,
-        });
+        state.hype = Math.max(12, state.hype * 0.7);
+        pushCommentToFeed({ user: "吃瓜群众", text: "救命，轮椅少年接增高鞋垫广告，太抽象了！", isUseful: false });
         renderDms();
       },
       onSecondary() {
         dm.done = true;
         dm.doneLabel = "已拒绝（口碑稳住，热度 +30）";
         state.hype += 30;
-        addLog("婉拒了离谱鞋垫广告，顺手截了个图发动态，网友夸你爱惜羽毛，热度 +30。");
         renderDms();
       },
     };
-    state.dms.unshift(dm);
-    renderDms();
-    setUnread("dm", true);
+    pushDm(dm);
   }
 
-  // 50 km/h 破冰收尾：@手工梗 联名焊电机
   function triggerMilestone50Handcraft() {
     if (state.flags.milestone50Triggered) return;
     state.flags.milestone50Triggered = true;
@@ -2237,18 +3349,14 @@ body {
     const dm = {
       id: "dm_shougonggeng",
       sender: "@手工梗（B站手工整活博主）",
-      time: formatTime(state.elapsed),
       text: "「兄弟我看你视频了，纯靠手能干到 50 是真狠人！要不要一起拍一期整活联名？我这刚好有台报废电摩拆下来的电机和电控，免费给你焊车上，拍完咱俩平分流量！」",
-      subNote: "时代跨越：焊上 1.5 kW 电机，主控切换为长按【拧电门】并解锁电驱温控面板",
+      subNote: "时代跨越：焊上电机，主控切换为长按【拧电门】并进入 Stage 2",
       actionLabel: "答应联名，焊上电机（4s）",
       doneLabel: "已完成联名（电机已就位）",
-      done: false,
-      isNew: true,
       onAction() {
         if (state.busyTask) return;
         dm.done = true;
         renderDms();
-
         state.busyTask = {
           id: "install_motor",
           name: "与 @手工梗 联名焊接电摩电机与电控",
@@ -2256,11 +3364,14 @@ body {
           total: 4,
           onFinish() {
             state.flags.hasMotor = true;
-            state.motorTemp = 30;
+            state.engineLoad = 28;
             dom.cdMetric.classList.add("hidden");
+            dom.weatherMetric.classList.add("hidden");
+            dom.weatherPush.classList.add("hidden");
+            dom.venueMetric.classList.remove("hidden");
             dom.motorPowerMetric.classList.remove("hidden");
             dom.motorTempMetric.classList.remove("hidden");
-            dom.milestoneBanner.classList.remove("hidden");
+            dom.todoSubtitle.textContent = "常规电驱硬件直接选购，手机聚焦大事件";
             dom.socialPostTitle.textContent = "联名视频：《@手工梗 × 轮椅少年：焊上电摩电机那一刻》";
 
             addLog("第一次不用自己用手推，轮子自己转起来了。");
@@ -2277,21 +3388,288 @@ body {
         dom.busyLine.classList.remove("hidden");
       },
     };
-    state.dms.unshift(dm);
-    renderDms();
-    setUnread("dm", true);
-    addLog("纯人力撞死在 50 km/h 天花板！手机弹出一封来自【@手工梗】的新私信。");
+    pushDm(dm);
+  }
+
+  // --- Stage 2A：@铜钱叔叔 先锋电控真坑 + 功能饮料赞助 ---
+  function triggerTongqianControllerChoice() {
+    if (state.flags.s2ControllerChoiceSent) return;
+    state.flags.s2ControllerChoiceSent = true;
+
+    // Panel 正规蓝德控
+    enqueueTodo(STAGE2A_PANEL_ITEMS.lande_controller);
+
+    // 手机私信：@铜钱叔叔 友情价先锋电控（真坑！）
+    const dm = {
+      id: "dm_tongqian",
+      sender: "@铜钱叔叔（电摩圈红人）",
+      text: "「兄弟你这全顺瓦片配原装控太憋屈了！哥这儿有套压箱底的超暴力【先锋电控】，只要正规控 1/3 的友情价 ¥1,200！放心用，我这是先锋电控，不是先锋炸控！」",
+      subNote: "路线 A（仅 ¥1,200）：纸面爆发极强，但传闻过载极度危险（与蓝德正规控二选一）",
+      actionLabel: "贪便宜买先锋电控（¥1,200）",
+      doneLabel: "已购入先锋电控",
+      onAction() {
+        if (state.flags.controllerType === "lande") {
+          dm.done = true;
+          dm.doneLabel = "已选正规蓝德控";
+          renderDms();
+          return;
+        }
+        if (state.funds < 1200 || state.busyTask) return;
+        state.funds -= 1200;
+        dm.done = true;
+        renderDms();
+        removeExclusiveSiblings("controller_choice", "pioneer_controller");
+        state.flags.controllerType = "pioneer";
+        addLog("装上了 @铜钱叔叔 友情价卖的【先锋电控】！起步推背感暴走得吓人……");
+        renderTodos();
+        renderGear();
+      },
+    };
+    pushDm(dm);
+  }
+
+  function triggerPioneerExplosion() {
+    state.flags.controllerType = null;
+    state.flags.pioneerBurned = true;
+    state.flags.hasQuanshun = false;
+    state.flags.hasBigBattery = false;
+    state.completedTodoIds.quanshun_motor = false;
+    state.completedTodoIds.lithium_battery = false;
+
+    state.motorHolding = false;
+    state.engineLoad = 100;
+    state.repairTimer = 10.0;
+    state.repairReason = "先锋炸控！电池、电机与电控三件套原地冒烟烧毁（暂停 10s）";
+
+    // 防死档喜剧补丁：+300% 荒诞热度 + 热搜！
+    state.hype = Math.max(state.hype * 4, state.hype + 450);
+
+    pushNews(
+      "全网爆笑热搜",
+      "《真·先锋炸控！赛博坦轮椅原地冒烟》",
+      "轮椅少年贪便宜装上某网红推销的“先锋电控”，首次过载当街炸毁三件套。评论区刷屏“交学费了”，直播间热度暴涨 300%！"
+    );
+    pushCommentToFeed({
+      user: "电摩老鸟",
+      text: "哈哈哈哈交学费了！不是说好不是先锋炸控吗，铜钱叔叔连夜跑路！",
+      isUseful: false,
+    });
+    addLog("轰的一声青烟直冒！先锋电控连带烧毁了瓦片电机和大锂电！全网刷屏“交学费了”，热度暴涨 300%！");
+
+    enqueueTodo(STAGE2A_PANEL_ITEMS.rebuild_legit_kit);
+    renderGear();
+  }
+
+  function triggerDrinkSponsor() {
+    if (state.flags.s2DrinkSponsorSent) return;
+    state.flags.s2DrinkSponsorSent = true;
+    const dm = {
+      id: "dm_drink_sponsor",
+      sender: "雷牛功能饮料（品牌合作）",
+      text: "「你的电摩轮椅视频霸榜同城了！我们赞助 ¥4,200 改装经费，只要你在直播间喝一口我们的饮料就行！」",
+      subNote: "正规赞助：+¥4,200，热度 +80",
+      actionLabel: "接受赞助（+¥4,200）",
+      doneLabel: "已签约赞助",
+      onAction() {
+        dm.done = true;
+        state.funds += 4200;
+        state.hype += 80;
+        addLog("签下雷牛功能饮料赞助，经费 +¥4,200！");
+        renderDms();
+      },
+    };
+    pushDm(dm);
+  }
+
+  // --- 100 km/h 分水岭：《最后的自由》+ 妈妈心慌 + 遥测面板 + 工程立项 ---
+  function triggerMilestone100() {
+    if (state.flags.s2Milestone100) return;
+    state.flags.s2Milestone100 = true;
+
+    dom.venueValue.textContent = "快速路高架";
+    dom.telemetryBox.classList.remove("hidden");
+    triggerFlashOnce(dom.telemetryBox);
+
+    dom.todoTitle.textContent = "工程立项";
+    dom.todoSubtitle.textContent = "私信主导 · 硬核参数权衡";
+    renderTodos();
+
+    pushNews(
+      "全网爆款名场面",
+      "《最后的自由》",
+      "昨夜城市快速路高架上演离奇一幕：一辆二手儿童轮椅以超过 100 km/h 的速度呼啸而过，后方警灯闪烁追赶。视频一夜播放破千万。"
+    );
+
+    pushFamilyMessage("妈妈", "「高架上那个是你吗？太快了，别折腾了行不行，妈看着心慌。」");
+    addLog("突破 100 km/h 高速门槛！解锁等宽【车辆遥测面板】与【工程立项单】。");
+  }
+
+  function triggerSecondhandBankrupt() {
+    if (state.flags.s2SecondhandBankrupt) return;
+    state.flags.s2SecondhandBankrupt = true;
+    pushNews(
+      "突发财经快讯",
+      "某知名二手交易平台【转一转】爆惊天大瓜，连夜宣布倒闭",
+      "网友翻出轮椅少年早期靠背广告贴纸调侃：“第一个金主已经没了，少年还在加速。”"
+    );
+    addLog("看到突发新闻，顺手把靠背上已经翘边的【转一转】贴纸撕了下来。");
+    renderGear();
+  }
+
+  // --- Stage 2B：AE86 踢馆挑战 ---
+  function startAe86Challenge() {
+    if (state.ae86Challenge.active || state.ae86Challenge.won) return;
+    state.ae86Challenge.active = true;
+    state.ae86Challenge.remaining = 15.0;
+    state.ae86Challenge.maxDuringRun = state.speed;
+    dom.challengeLine.classList.remove("hidden");
+    addLog("晚十点盘山公路对决开始！15 秒内冲破 138 km/h 且不得过热/失控检修！");
+  }
+
+  function finishAe86Challenge(won, reason) {
+    state.ae86Challenge.active = false;
+    dom.challengeLine.classList.add("hidden");
+    if (won) {
+      state.ae86Challenge.won = true;
+      state.completedTodoIds.ae86_challenge = true;
+      state.todos = state.todos.filter((t) => t.id !== "ae86_challenge");
+      state.hype += 650;
+      state.funds += 12000;
+      pushNews(
+        "全网热搜第一",
+        "《昨晚十点，一辆二手轮椅在山道把 AE86 甩进了后视镜》",
+        "盘山道车神 @秋名山送豆腐的 赛后服气贴上“藤原豆腐店”贴纸赠予少年：‘排水渠过弯都追不上这台四缸轮椅。’"
+      );
+      addLog("击败 AE86！收获战利品贴纸“藤原豆腐店”、热度 +650、打赏奖金 ¥12,000！");
+      renderTodos();
+      renderGear();
+    } else {
+      addLog(`盘山对决惜败（${reason}）。@秋名山送豆腐的 留话：“调好车随时再来。”`);
+      renderTodos();
+    }
+  }
+
+  function triggerCarSponsor() {
+    if (state.flags.s2CarSponsorSent) return;
+    state.flags.s2CarSponsorSent = true;
+    const dm = {
+      id: "dm_car_sponsor",
+      sender: "领速性能车企（赛事部）",
+      text: "「你的四缸轮椅已经让全网车迷沸腾了！我们提供 ¥22,000 工程赞助，后续还会协调专业封闭测试跑道供你测试！」",
+      subNote: "正规大赞助：+¥22,000，热度 +200",
+      actionLabel: "签收赞助（+¥22,000）",
+      doneLabel: "已签约车企赞助",
+      onAction() {
+        dm.done = true;
+        state.funds += 22000;
+        state.hype += 200;
+        addLog("签下领速性能车企赞助，研发经费 +¥22,000！");
+        renderDms();
+      },
+    };
+    pushDm(dm);
+  }
+
+  // --- Stage 2C：法拉利策略组抽象彩蛋 & 匿名莱特兄弟起飞反转 ---
+  function triggerFerrariStrategist() {
+    if (state.flags.s2FerrariSent) return;
+    state.flags.s2FerrariSent = true;
+    const dm = {
+      id: "dm_ferrari",
+      sender: "意大利红色车队策略顾问",
+      text: "「Hello, we are checking... 我们分析你 275 km/h 的数据，建议立即执行 Plan E：大晴天换装全雨胎（Full Wet）！Question?」",
+      subNote: "极其抽象的围场策略建议：可礼貌拒绝，也可真换全雨胎整活",
+      actionLabel: "执行 Plan E 换全雨胎（整活）",
+      secondaryLabel: "婉拒：大晴天换什么雨胎（热度 +120）",
+      onAction() {
+        if (!state.flags.hasFerrariRainTires) {
+          state.flags.hasFerrariRainTires = true;
+          state.hype += 260;
+          dm.actionLabel = "赶紧换回光头热熔胎！";
+          dm.secondaryLabel = null;
+          addLog("你居然真听了法拉利策略组的 Plan E！大晴天装上全雨胎，抓地骤降但全网围场老粉笑疯了！");
+          renderDms();
+          renderGear();
+        } else {
+          state.flags.hasFerrariRainTires = false;
+          dm.done = true;
+          dm.doneLabel = "已换回光头胎（We are checking...）";
+          addLog("火速扒掉全雨胎换回热熔光头胎，再也不信 Plan E 了。");
+          renderDms();
+          renderGear();
+        }
+      },
+      onSecondary() {
+        dm.done = true;
+        dm.doneLabel = "已婉拒 Plan E（热度 +120）";
+        state.hype += 120;
+        addLog("你把“晴天换全雨胎”的私信挂上网，F1 车迷齐刷刷打出“We are checking”。");
+        renderDms();
+      },
+    };
+    pushDm(dm);
+  }
+
+  function triggerWrightBrothersHint() {
+    if (state.flags.s2WrightHintSent) return;
+    state.flags.s2WrightHintSent = true;
+
+    const dm = {
+      id: "dm_wright",
+      sender: "匿名私信",
+      text: "「1903 年那两个修自行车的兄弟，也是这么干的。既然空气拼命想把他掀起来，为什么还要死死按着？——把机翼反过来装！」",
+      subNote: "【尾翼下压力倾角】滑块最左端已冲破边框延长！轰油门并把滑块推到最左端破框尽头！",
+      actionLabel: "知道了",
+      doneLabel: "已收到启示（把滑块推到左端尽头！）",
+      onAction() {
+        dm.done = true;
+        renderDms();
+      },
+    };
+    pushDm(dm);
+
+    // 收到启发瞬间，控制条左端直接破框延长，长出 [反转攻角 · 化阻为升]！
+    state.flags.invertSliderUnlocked = true;
+    dom.aeroSlider.min = "-35";
+    dom.aeroSliderWrap.classList.add("broken-left");
+    dom.aeroLeftLabel.textContent = "[ 反转攻角 · 化阻为升 ]";
+    dom.aeroLeftLabel.classList.add("aero-left-inverted");
+    triggerFlashOnce(dom.aeroSliderWrap);
+
+    addLog("匿名私信点醒了你——【尾翼下压力倾角】控制条最左端冲破边框向左延长！");
+  }
+
+  function triggerLiftoff() {
+    if (state.flags.airborne) return;
+    state.flags.airborne = true;
+
+    dom.venueValue.textContent = "封闭跑道上空 · 已离地！";
+    dom.telemetryMode.textContent = "AIRBORNE TELEMETRY";
+    dom.milestoneBanner.classList.remove("hidden");
+    triggerFlashOnce(dom.milestoneBanner);
+
+    pushNews(
+      "载入史册的瞬间",
+      "《离地了！！那辆二手轮椅拉起机头飞向了天空！》",
+      "在封闭测试跑道尽头，少年将尾翼攻角反推到底——下压力瞬间化作升力，轮椅双轮离地，尾部微型喷气机嘶吼着把它推向蓝天！"
+    );
+    pushCommentToFeed({
+      user: "全场泪目",
+      text: "真的飞起来了！！从手推 5 km/h 到拉头离地！！",
+      isUseful: false,
+    });
+    addLog("双轮彻底离开跑道！轮端失力，车尾小型喷气发动机无缝接管空中推力——你飞起来了！");
+    updateStaticUI();
   }
 
   // =========================================================================
-  // 11. 玩家核心操作：推轮椅 / 摇手柄 / 长按拧电门 & 姿势切换
+  // 13. 玩家核心操作：推轮椅 / 摇手柄 / 长按拧电门 & 轰油门 / 整活喷射
   // =========================================================================
   function handleManualPush() {
     if (state.flags.hasMotor || state.busyTask || state.cooldownRemaining > 0) return;
 
-    const p = getPhysics();
+    const p = getVehicleTelemetryAndPhysics();
     const f = state.flags;
-
     state.pushCount += 1;
 
     let rhythmBonus = 0;
@@ -2302,9 +3680,7 @@ body {
       const heatGain = f.wrappedTowel ? (isGoodRhythm ? 8 : 13) : (isGoodRhythm ? 15 : 26);
 
       state.palmHeat = Math.min(100, state.palmHeat + heatGain);
-      if (isGoodRhythm) {
-        rhythmBonus = 0.42;
-      }
+      if (isGoodRhythm) rhythmBonus = 0.42;
 
       if (state.palmHeat >= 85 && state.pushCount >= 4 && !f.towelTodoShown) {
         addLog("光着手推得掌心发烫生疼，冷却明显变长了。");
@@ -2322,12 +3698,34 @@ body {
     state.speed = Math.min(p.cap, state.speed + p.pushImpulse + rhythmBonus);
     state.cooldownRemaining = p.cooldown;
 
-    if (state.speed > state.peakSpeed) {
-      recordNewPeak(state.speed);
-    }
+    if (state.speed > state.peakSpeed) recordNewPeak(state.speed);
+    if (f.milestone25 && state.speed > 18) state.hype += f.hasActionCam ? 1.2 : 0.6;
+  }
 
-    if (f.milestone25 && state.speed > 18) {
-      state.hype += f.hasActionCam ? 1.2 : 0.6;
+  function triggerCo2Boost() {
+    if (!state.flags.hasCo2Boost || state.co2Cooldown > 0 || state.repairTimer > 0 || state.busyTask) return;
+    state.co2ActiveTimer = 4.0;
+    state.co2Cooldown = 25.0;
+    state.speed += 18.0;
+    if (state.speed > state.peakSpeed) recordNewPeak(state.speed);
+    state.hype += Math.max(220, state.hype * 1.5);
+    addLog("拉开拉线！两只二氧化碳灭火器喷出滚滚白雾，车速瞬间暴冲 +18 km/h，热度狂飙！");
+  }
+
+  function triggerNosBoost() {
+    if (!state.flags.hasNosBoost || state.nosCooldown > 0 || state.repairTimer > 0 || state.busyTask) return;
+    state.nosCooldown = 22.0;
+    state.speed += 35.0;
+    if (state.speed > state.peakSpeed) recordNewPeak(state.speed);
+    state.hype += Math.max(450, state.hype * 0.8);
+    if (state.engineLoad >= 75) {
+      state.motorHolding = false;
+      state.repairTimer = 6.0;
+      state.repairReason = "DANGER TO MANIFOLD!（氮气过载，检修 6s）";
+      addLog("蓝焰冲天瞬飙 +35 km/h！但引擎盖瞬间弹窗：DANGER TO MANIFOLD! 停机检修 6 秒。");
+    } else {
+      state.engineLoad = Math.min(95, state.engineLoad + 25);
+      addLog("按下 NOS 氮气瓶！排气管喷出蓝色火焰，瞬冲 +35 km/h！");
     }
   }
 
@@ -2336,7 +3734,6 @@ body {
     state.lastPeakTime = state.elapsed;
     state.fatigueActive = false;
 
-    // 刷新人类速度纪元标尺
     let targetIdx = -1;
     for (let i = 0; i < ERA_MILESTONES.length; i++) {
       if (state.peakSpeed >= ERA_MILESTONES[i].speed) targetIdx = i;
@@ -2348,7 +3745,6 @@ body {
       triggerFlashOnce(dom.eraRuler);
     }
 
-    // 检查老周修车铺 42 km/h 对赌奖金
     const repairDm = state.dms.find((d) => d.id === "dm_repair_sponsor");
     if (repairDm && repairDm.done && !state.flags.repairBetPaid && state.peakSpeed >= 42.0) {
       state.flags.repairBetPaid = true;
@@ -2383,21 +3779,17 @@ body {
     if (state.weather.mode !== "windy") return;
     state.posture = state.posture === "sail" ? "tuck" : "sail";
     updatePostureButtons();
-    addLog(
-      state.posture === "sail"
-        ? "双手撑开校服外套，背后兜住了呼啸的西北风！"
-        : "收起校服外套，重新压低身子。"
-    );
+    addLog(state.posture === "sail" ? "撑开校服外套，背后兜住了西北大风！" : "收起校服外套。");
   }
 
   // =========================================================================
-  // 12. 推进条件判定（严格按历史最高速度与一次性 Flag）
+  // 14. 全阶段推进条件检测（0 -> 372+ km/h）
   // =========================================================================
-  function checkProgression(dt) {
+  function checkProgression(dt, p) {
     const f = state.flags;
     const peak = state.peakSpeed;
 
-    // 1A: 0 -> 8 km/h
+    // --- Stage 1A~1E ---
     if (!f.towelTodoShown && (peak >= 4.7 || state.palmHeat >= 75)) {
       state.timers.cap5 += dt;
       if (state.timers.cap5 >= 1.2 || state.pushCount >= 5) {
@@ -2405,52 +3797,33 @@ body {
         enqueueTodo(SOLO_PROJECTS.wrap_towel);
       }
     }
-
-    if (f.wrappedTowel && !f.phoneUnlocked && peak >= 6.2) {
-      triggerMomGlovesMessage();
-    }
-
-    // 1B: 8 -> 16 km/h（严格单线逐条触发）
-    if (f.hasGloves && !f.dadToolboxSent && peak >= 8.0) {
-      triggerDadToolboxMessage();
-    }
-
+    if (f.wrappedTowel && !f.phoneUnlocked && peak >= 6.2) triggerMomGlovesMessage();
+    if (f.hasGloves && !f.dadToolboxSent && peak >= 8.0) triggerDadToolboxMessage();
     if (f.hasGloves && !f.cleanTodoShown && peak >= 8.0) {
       f.cleanTodoShown = true;
       enqueueTodo(SOLO_PROJECTS.clean_mud);
       addLog("手不疼了，但车子发涩、隐约咯吱响，转两圈就死死停住。");
     }
-
     if (f.cleanedMud && !f.oilTodoShown && peak >= 9.5) {
       f.oilTodoShown = true;
       enqueueTodo(SOLO_PROJECTS.add_oil);
-      addLog("清完油泥还是干磨发涩，盯着生锈的轴承发呆……");
     }
-
     if (f.addedOil && !f.pumpTodoShown && peak >= 11.0) {
       f.pumpTodoShown = true;
       enqueueTodo(SOLO_PROJECTS.pump_tire);
-      addLog("轮子转顺了，但轮胎压在水泥地上软绵绵的，像骑在沙滩上。");
     }
-
     if (f.pumpedTire && !f.stripTodoShown && peak >= 13.0) {
       f.stripTodoShown = true;
       enqueueTodo(SOLO_PROJECTS.strip_weight);
-      addLog("胎压硬邦邦了，但每次从静止起步还是觉得车身笨重。");
     }
-
     if (f.strippedWeight && !f.wheelsTodoShown && peak >= 14.5) {
       f.wheelsTodoShown = true;
       enqueueTodo(SOLO_PROJECTS.big_wheels);
-      addLog("小轮子推一下转不了多远，手速已经跟不上轮子的转速了。");
     }
-
-    // 1C: 16 -> 25 km/h（风阻墙 -> 俯身趴低 -> 大风蓝色预警兜风）
     if (f.bigWheels && !f.windWallLogged && peak >= 16.5) {
       f.windWallLogged = true;
       addLog("“怎么感觉空气像墙一样顶着我？”");
     }
-
     if (f.bigWheels && !f.tuckTodoShown && peak >= 18.0) {
       state.timers.wall18 += dt;
       if (state.timers.wall18 >= 1.2) {
@@ -2458,63 +3831,264 @@ body {
         enqueueTodo(SOLO_PROJECTS.learn_tuck);
       }
     }
-
     if (f.tuckUnlocked && !f.weatherWarningTriggered && peak >= 20.6) {
       state.timers.cap21 += dt;
-      if (state.timers.cap21 >= 4.0) {
-        triggerWeatherWarning();
-      }
+      if (state.timers.cap21 >= 3.8) triggerWeatherWarning();
     }
-
-    // 1D: 25 -> 50 km/h
-    if (!f.milestone25 && peak >= 25.0) {
-      triggerMilestone25();
-    }
-
-    // 破 25 后大风再吹约 4.5 秒后自然过境，触发无风回落与质疑神评
+    if (!f.milestone25 && peak >= 25.0) triggerMilestone25();
     if (f.milestone25 && state.weather.mode === "windy") {
       state.weather.post25Timer += dt;
-      if (state.weather.post25Timer >= 4.5) {
-        endWindWeather();
-      }
+      if (state.weather.post25Timer >= 4.5) endWindWeather();
     }
-
-    if (f.milestone25 && !f.milestone30 && peak >= 30.0) {
-      triggerMilestone30();
-    }
-
-    if (f.adAccepted && !f.sideDealRepairSent && peak >= 35.0) {
-      triggerRepairShopSponsor();
-    }
-
-    if (f.adAccepted && !f.sideDealShadySent && peak >= 42.5) {
-      triggerShadySponsor();
-    }
-
-    // 1E: 50 km/h 纯人力天花板卡关约 4 秒后，@手工梗 私信破冰
+    if (f.milestone25 && !f.milestone30 && peak >= 30.0) triggerMilestone30();
+    if (f.adAccepted && !f.sideDealRepairSent && peak >= 35.0) triggerRepairShopSponsor();
+    if (f.adAccepted && !f.sideDealShadySent && peak >= 42.5) triggerShadySponsor();
     if (f.hasCarbonFork && !f.milestone50Triggered && peak >= 49.6) {
       state.timers.cap50 += dt;
-      if (state.timers.cap50 >= 4.0) {
-        triggerMilestone50Handcraft();
+      if (state.timers.cap50 >= 3.5) triggerMilestone50Handcraft();
+    }
+
+    // --- Stage 2A（50 -> 100 km/h）---
+    if (!f.hasMotor) return;
+
+    if (!f.s2QuanshunQueued && peak >= 53.0) {
+      f.s2QuanshunQueued = true;
+      enqueueTodo(STAGE2A_PANEL_ITEMS.quanshun_motor);
+    }
+    if (!f.s2MainRoadNews && peak >= 58.0) {
+      f.s2MainRoadNews = true;
+      pushNews(
+        "城市热议",
+        "城市主干道惊现超速轮椅，实测跑赢电动轻便摩托车",
+        "画面显示该轮椅尾部已焊装电机与控制器，引发全网激烈讨论。"
+      );
+    }
+    if (f.hasQuanshun && !f.s2BatteryQueued && peak >= 62.0) {
+      f.s2BatteryQueued = true;
+      enqueueTodo(STAGE2A_PANEL_ITEMS.lithium_battery);
+    }
+    if (f.hasBigBattery && !f.s2ControllerChoiceSent && peak >= 68.0) {
+      triggerTongqianControllerChoice();
+    }
+    if (!f.s2DrinkSponsorSent && peak >= 70.0) {
+      triggerDrinkSponsor();
+    }
+    if (f.controllerType && !f.s2WeakFluxQueued && peak >= 74.0) {
+      f.s2WeakFluxQueued = true;
+      enqueueTodo(STAGE2A_PANEL_ITEMS.bluetooth_weakflux);
+    }
+    if (!f.s2Co2Queued && peak >= 76.0) {
+      f.s2Co2Queued = true;
+      enqueueTodo(STAGE2A_PANEL_ITEMS.gimmick_co2);
+    }
+    if (f.hasWeakFlux && !f.s2SwingarmQueued && peak >= 79.0) {
+      f.s2SwingarmQueued = true;
+      enqueueTodo(STAGE2A_PANEL_ITEMS.battleship_swingarm);
+    }
+    if (f.hasSwingarm && !f.s2ShellChoiceQueued && peak >= 83.0) {
+      f.s2ShellChoiceQueued = true;
+      enqueueTodo(STAGE2A_PANEL_ITEMS.shell_delivery_box);
+      enqueueTodo(STAGE2A_PANEL_ITEMS.shell_fiberglass);
+    }
+    if (f.shellRoute && !f.s2KartQueued && peak >= 90.0) {
+      f.s2KartQueued = true;
+      enqueueTodo(STAGE2A_PANEL_ITEMS.kart_slicks_cage);
+    }
+
+    // --- 100 km/h 分水岭 & Stage 2B（100 -> 220 km/h）---
+    if (!f.s2Milestone100 && peak >= 100.0) {
+      triggerMilestone100();
+    }
+    if (f.s2Milestone100 && !f.s2FrameQueued && peak >= 104.0) {
+      f.s2FrameQueued = true;
+      pushDm({
+        id: "dm_frame_master",
+        sender: "修车铺大佬",
+        text: "「电摩段快把原厂细钢管震散架了吧？我把【重构高刚性管阵车架】立项单发到你工程板上了——记住，座舱中间那块蓝帆布我给你原样焊回去。」",
+      });
+      enqueueTodo(ENGINEERING_PROJECTS.tubular_frame);
+    }
+    if (f.s2Milestone100 && !f.s2SecondhandBankrupt && peak >= 106.0) {
+      triggerSecondhandBankrupt();
+    }
+    if (f.hasTubularFrame && !f.s2CbrQueued && peak >= 112.0) {
+      f.s2CbrQueued = true;
+      pushDm({
+        id: "dm_cbr_master",
+        sender: "修车铺大佬",
+        text: "「电摩过 115 后段彻底软了。我托人收了台成色极好的拆车本田 CBR650R 直列四缸机——这是一台好发动机。立项单已发，永远不装刹车！」",
+      });
+      enqueueTodo(ENGINEERING_PROJECTS.cbr650r_engine);
+    }
+    if (f.hasCbrEngine && !f.s2Ae86Sent && peak >= 122.0) {
+      f.s2Ae86Sent = true;
+      pushDm({
+        id: "dm_ae86",
+        sender: "@秋名山送豆腐的",
+        text: "「刷到你高架破百的视频了。今晚十点，盘山公路见，敢不敢跟我的 86 跑一趟？战书我贴你工程面板上了。」",
+      });
+      enqueueTodo(ENGINEERING_PROJECTS.ae86_challenge);
+    }
+    if (f.hasCbrEngine && !f.s2DamperSent && peak >= 124.0) {
+      f.s2DamperSent = true;
+      pushDm({
+        id: "dm_aze_damper",
+        sender: "车辆工程系大三 · @阿泽",
+        text: "「大哥我拿你视频测了一遍前叉几何角，再往上飙前轮共振要甩头！我写了份【前叉微调 & 方向钛尺】立项单放进你面板了！」",
+      });
+      enqueueTodo(ENGINEERING_PROJECTS.steering_damper);
+    }
+    if (f.hasCbrEngine && !f.s2RedPaintQueued && peak >= 140.0) {
+      f.s2RedPaintQueued = true;
+      enqueueTodo(ENGINEERING_PROJECTS.red_valve_paint);
+    }
+    if (!f.s2Dad150Sent && peak >= 150.0) {
+      f.s2Dad150Sent = true;
+      pushFamilyMessage(
+        "爸爸",
+        "「你妈昨晚没睡着。不过我看那个大学生说得对——要真想往 200 飙，先把防滚架和车架焊死，别让我去医院给你修车。」"
+      );
+    }
+    if (f.hasTitaniumDamper && !f.s2OhlinsQueued && peak >= 154.0) {
+      f.s2OhlinsQueued = true;
+      enqueueTodo(ENGINEERING_PROJECTS.forged_ohlins);
+    }
+    if (!f.s2CarSponsorSent && peak >= 158.0) {
+      triggerCarSponsor();
+    }
+    if (f.hasOhlins && !f.s2AntilagQueued && peak >= 166.0) {
+      f.s2AntilagQueued = true;
+      enqueueTodo(ENGINEERING_PROJECTS.gimmick_antilag);
+    }
+    if (f.hasOhlins && !f.s2InductionSent && peak >= 178.0) {
+      f.s2InductionSent = true;
+      pushDm({
+        id: "dm_aze_induction",
+        sender: "车辆工程系大三 · @阿泽",
+        text: "「自然吸气四缸快撞上限了！我做了两套强制增压立项方案（机械增压 H2R 路线 vs 大号涡轮增压），二选一！」",
+      });
+      enqueueTodo(ENGINEERING_PROJECTS.supercharger_h2r);
+      enqueueTodo(ENGINEERING_PROJECTS.turbo_intercooler);
+    }
+    if (f.inductionType && !f.s2NosQueued && peak >= 195.0) {
+      f.s2NosQueued = true;
+      enqueueTodo(ENGINEERING_PROJECTS.gimmick_nos);
+    }
+    if (f.inductionType && !f.s2AzeFlyWarnSent && peak >= 210.0) {
+      f.s2AzeFlyWarnSent = true;
+      pushDm({
+        id: "dm_aze_fly_warn",
+        sender: "车辆工程系大三 · @阿泽",
+        text: "「我刚算完你 210 km/h 下的迎风升力——前轮载荷快归零了！你再快真的要飞起来了！」",
+      });
+    }
+
+    // --- Stage 2C（220 -> 372+ km/h：手绘老头接手）---
+    if (f.inductionType && !f.s2NeweyIntroSent && peak >= 216.0) {
+      f.s2NeweyIntroSent = true;
+      pushDm({
+        id: "dm_newey_intro",
+        sender: "退役空力工程师（手绘老头）",
+        text: "「年轻人，我不用电脑 CFD，拿铅笔在速写板上给你画了一套前翼与可调尾翼图纸。装上它，把这台蓝帆布轮椅牢牢按在地上。」",
+      });
+      enqueueTodo(ENGINEERING_PROJECTS.f1_wings);
+    }
+    if (f.hasF1Wings && !f.s2ClosedTrackNews && peak >= 248.0) {
+      f.s2ClosedTrackNews = true;
+      dom.venueValue.textContent = "专用封闭测试跑道";
+      pushNews(
+        "车坛快讯",
+        "性能车企与空力团队正式介入，轮椅少年转场专用封闭长跑道测试",
+        "此后所有 250+ km/h 极速测试均在全封闭专业测试跑道进行。"
+      );
+      pushFamilyMessage(
+        "妈妈",
+        "「新闻说换去专业封闭场地了，也有工程师看着……那你自己小心点，别忘按时吃饭。」"
+      );
+    }
+    if (f.hasF1Wings && !f.s2HybridSent && peak >= 254.0) {
+      f.s2HybridSent = true;
+      enqueueTodo(ENGINEERING_PROJECTS.f1_hybrid_ers);
+    }
+    if (f.hasF1Hybrid && !f.s2FerrariSent && peak >= 274.0) {
+      triggerFerrariStrategist();
+    }
+    if (f.hasF1Hybrid && !f.s2VenturiSent && peak >= 294.0) {
+      f.s2VenturiSent = true;
+      enqueueTodo(ENGINEERING_PROJECTS.f1_venturi_floor);
+    }
+    if (p.porpoising && !state.porpoiseLogged) {
+      state.porpoiseLogged = true;
+      addLog("过 300 km/h 触发 2022 同款“海豚跳”！底板上下剧烈颠簸拍打路面！");
+      pushCommentToFeed({
+        user: "围场整活王",
+        text: "海豚跳来了！！免费脊椎按摩，蓝帆布要震散架了！！",
+        isUseful: false,
+      });
+    }
+    if (f.hasVenturiFloor && !f.s2AntiPitchSent && peak >= 302.0) {
+      f.s2AntiPitchSent = true;
+      pushDm({
+        id: "dm_newey_antipitch",
+        sender: "退役空力工程师（手绘老头）",
+        text: "「海豚跳是地面效应的必经之路。我画好了【防抬头气动配平 + 大扩散器】，既能治好颠簸，也能让整车在极速下绝不向后翻覆。」",
+      });
+      enqueueTodo(ENGINEERING_PROJECTS.anti_pitch_diffuser);
+    }
+    if (f.hasAntiPitch && !f.s2MiniJetSent && peak >= 332.0) {
+      f.s2MiniJetSent = true;
+      pushDm({
+        id: "dm_newey_jet",
+        sender: "退役空力工程师（手绘老头）",
+        text: "「轮胎摩擦力的加速上限快到了。我们往车尾焊一台小型涡喷发动机当陆地助推器，冲破 372.5 km/h F1 极速纪录！」",
+      });
+      enqueueTodo(ENGINEERING_PROJECTS.mini_jet_booster);
+    }
+
+    // --- 372 km/h 物理死胡同 & 匿名莱特兄弟反转 ---
+    if (f.hasMiniJet && !f.s2WrightHintSent && peak >= 364.0) {
+      if (state.speed >= 330.0) {
+        state.timers.wall372 += dt;
       }
+      if (!f.s2Wall372AlarmLogged && state.timers.wall372 >= 2.0) {
+        f.s2Wall372AlarmLogged = true;
+        addLog("下压力越强阻力越死，调低倾角立刻发飘摇摆——372 km/h 成了彻底锁死的地面物理死胡同！");
+      }
+      if (state.timers.wall372 >= 7.0) {
+        triggerWrightBrothersHint();
+      }
+    }
+
+    // --- 玩家在跑道上轰高油门并把滑块推到左端破框尽头 -> 离地起飞！---
+    if (f.invertSliderUnlocked && !f.airborne && state.aeroAngle <= -25 && state.speed >= 260.0) {
+      triggerLiftoff();
     }
   }
 
   function updateStaticUI() {
-    const p = getPhysics();
     const f = state.flags;
+    const p = getVehicleTelemetryAndPhysics();
 
-    dom.cdValue.textContent = p.cooldown.toFixed(2);
-    dom.dragValue.textContent = p.dragLabel;
-
-    if (state.weather.mode === "windy") {
-      dom.weatherValue.textContent = state.weather.gustActive ? "7级顺风阵风" : "5级顺风常风";
-    } else if (state.weather.mode === "ended") {
-      dom.weatherValue.textContent = "无风晴天";
+    if (!f.hasMotor) {
+      dom.cdValue.textContent = p.cooldown.toFixed(2);
+      dom.dragValue.textContent = p.dragLabel;
+      if (state.weather.mode === "windy") {
+        dom.weatherValue.textContent = state.weather.gustActive ? "7级顺风阵风" : "5级顺风常风";
+      } else if (state.weather.mode === "ended") {
+        dom.weatherValue.textContent = "无风晴天";
+      }
+    } else {
+      dom.dragValue.textContent = p.dragLabel;
     }
 
-    if (f.hasMotor) {
-      dom.stageIndicator.textContent = "Stage 1 完成：已装电摩电机（拧电门电驱阶段）";
+    if (f.airborne) {
+      dom.stageIndicator.textContent = "Stage 1–2 完成：已反转攻角离地起飞（衔接 Stage 3 航空）";
+    } else if (f.hasF1Wings || state.peakSpeed >= 220) {
+      dom.stageIndicator.textContent = "Stage 2C：现代 F1 混动与空力巅峰（220 → 372+ km/h）";
+    } else if (f.s2Milestone100) {
+      dom.stageIndicator.textContent = "Stage 2B：机车燃油轰鸣与机械硬改（100 → 220 km/h）";
+    } else if (f.hasMotor) {
+      dom.stageIndicator.textContent = "Stage 2A：魔改电驱过渡带（50 → 100 km/h）";
     } else if (state.peakSpeed >= 25.0) {
       dom.stageIndicator.textContent = "Stage 1D：同城网红与修车摊上限（25 → 50 km/h）";
     } else if (state.peakSpeed >= 16.0) {
@@ -2527,20 +4101,20 @@ body {
   }
 
   // =========================================================================
-  // 13. 主循环
+  // 15. 主物理与经济循环
   // =========================================================================
   function tick(now) {
     const dt = Math.min(0.1, (now - lastTimestamp) / 1000);
     lastTimestamp = now;
     state.elapsed += dt;
 
-    const p = getPhysics();
     const f = state.flags;
+    const p = getVehicleTelemetryAndPhysics();
 
-    // 1) 折腾/施工倒计时
+    // 1) 施工倒计时
     if (state.busyTask) {
       state.busyTask.remaining -= dt;
-      dom.busyLine.textContent = `正在折腾：${state.busyTask.name}…… 剩余 ${Math.max(
+      dom.busyLine.textContent = `施工中：${state.busyTask.name}…… 剩余 ${Math.max(
         0,
         state.busyTask.remaining
       ).toFixed(1)} s`;
@@ -2553,22 +4127,43 @@ body {
       }
     }
 
-    // 2) 大风预警阵风节拍（10s 7级阵风 / 15s 5级常风循环）
+    // 2) 检修与整活冷却倒计时
+    if (state.repairTimer > 0) {
+      state.repairTimer = Math.max(0, state.repairTimer - dt);
+      state.motorHolding = false;
+      if (state.repairTimer <= 0) {
+        state.repairReason = "";
+        state.engineLoad = 35;
+      }
+    }
+    if (state.co2Cooldown > 0) state.co2Cooldown = Math.max(0, state.co2Cooldown - dt);
+    if (state.nosCooldown > 0) state.nosCooldown = Math.max(0, state.nosCooldown - dt);
+
+    // 二氧化碳灭火器喷完 4 秒后蓝帆布烤出焦味修车 6 秒
+    if (state.co2ActiveTimer > 0) {
+      state.co2ActiveTimer -= dt;
+      if (state.co2ActiveTimer <= 0 && state.repairTimer <= 0) {
+        state.motorHolding = false;
+        state.repairTimer = 6.0;
+        state.repairReason = "灭火器阀门结霜+蓝帆布烤出焦味，靠边检修 6s";
+        addLog("喷完白雾后蓝帆布飘出焦味，赶紧靠边检修 6 秒。");
+      }
+    }
+
+    // 3) Stage 1C 大风预警循环
     if (state.weather.mode === "windy") {
       state.weather.cycleTimer -= dt;
       if (state.weather.cycleTimer <= 0) {
         state.weather.gustActive = !state.weather.gustActive;
         state.weather.cycleTimer = state.weather.gustActive ? 10.0 : 15.0;
-        if (state.weather.gustActive) {
-          addLog("一阵 7 级阵风从背后吹来了！");
-        }
+        if (state.weather.gustActive) addLog("一阵 7 级阵风从背后吹来了！");
       }
       dom.gustCountdown.textContent = state.weather.gustActive
         ? `7级阵风中：${state.weather.cycleTimer.toFixed(1)}s`
         : `距下波7级阵风：${state.weather.cycleTimer.toFixed(1)}s`;
     }
 
-    // 3) 冷却与手掌散热
+    // 4) 手推冷却与手掌散热
     if (state.cooldownRemaining > 0) {
       state.cooldownRemaining = Math.max(0, state.cooldownRemaining - dt);
     }
@@ -2577,97 +4172,190 @@ body {
       state.palmHeat = Math.max(0, state.palmHeat - coolRate * dt);
     }
 
-    // 4) 速度积分（区分折腾停手、电驱长按、手动推/摇 + 相对风速气动）
-    if (state.busyTask) {
-      state.speed = Math.max(0, state.speed - (3.5 + state.speed * 0.45) * dt);
-    } else {
-      // 50+ km/h 电驱长按控温
-      if (f.hasMotor) {
-        if (state.motorOverheatTimer > 0) {
-          state.motorOverheatTimer = Math.max(0, state.motorOverheatTimer - dt);
-          state.motorTemp = Math.max(30, state.motorTemp - 18 * dt);
-        } else if (state.motorHolding) {
-          state.speed += 9.5 * dt;
-          state.motorTemp = Math.min(100, state.motorTemp + 16 * dt);
-          if (state.motorTemp >= 100) {
-            state.motorOverheatTimer = 3.5;
-            state.motorHolding = false;
-            addLog("电机触顶 100°C 触发过热保护，强制滑行散热 3.5 秒。");
-          }
-        } else {
-          state.motorTemp = Math.max(28, state.motorTemp - 15 * dt);
-        }
-      }
-
-      // 顺风相对气动推背力
+    // 5) 速度积分
+    if (state.busyTask || state.repairTimer > 0) {
+      // 施工/检修时自然减速滑停（永远不装刹车，靠风阻掉速）
+      state.speed = Math.max(0, state.speed - (4.5 + state.speed * 0.35) * dt);
+      state.engineLoad = Math.max(24, state.engineLoad - 22 * dt);
+    } else if (!f.hasMotor) {
+      // Stage 1 手推/手摇 + 相对风速气动
       if (p.tailwindSpeed > state.speed) {
         const relV = p.tailwindSpeed - state.speed;
-        const windPush = relV * 0.042 * p.sailFactor;
-        state.speed += windPush * dt;
+        state.speed += relV * 0.042 * p.sailFactor * dt;
       }
-
-      // 综合阻力
       if (state.speed > 0) {
         const decel = p.rollDrag + state.speed * p.linearDrag + state.speed * state.speed * p.aeroDrag;
         state.speed = Math.max(0, state.speed - decel * dt);
+      }
+    } else {
+      // Stage 2 电驱 / 燃油 / 混动 / 喷气
+      if (state.overheatTimer > 0) {
+        state.overheatTimer = Math.max(0, state.overheatTimer - dt);
+        state.engineLoad = Math.max(30, state.engineLoad - 22 * dt);
+      } else if (state.motorHolding) {
+        state.turboSpool = Math.min(1, state.turboSpool + 0.9 * dt);
+        state.speed += p.accel * dt;
+        state.engineLoad = Math.min(100, state.engineLoad + p.heatRate * dt);
+
+        if (f.hasF1Hybrid && state.ersCharge > 0) {
+          state.ersCharge = Math.max(0, state.ersCharge - 22 * dt);
+        }
+
+        // 100% 过热触发
+        if (state.engineLoad >= 100) {
+          if (f.controllerType === "pioneer") {
+            triggerPioneerExplosion();
+          } else {
+            state.overheatTimer = 4.0;
+            state.motorHolding = false;
+            addLog("动力系统触顶 100% 过热，触发保护强制滑行散热 4 秒。");
+            if (state.ae86Challenge.active) {
+              finishAe86Challenge(false, "引擎过热保护");
+            }
+          }
+        }
+      } else {
+        state.turboSpool = Math.max(0, state.turboSpool - 1.4 * dt);
+        state.engineLoad = Math.max(24, state.engineLoad - p.coolRate * dt);
+
+        // F1 ERS 松油门滑行充能
+        if (f.hasF1Hybrid && state.speed > 60) {
+          state.ersCharge = Math.min(100, state.ersCharge + 28 * dt);
+        }
+
+        // 偏时点火偶发回火检查
+        if (f.hasAntilag && state.speed > 120) {
+          state.antilagBackfireCd -= dt;
+          if (state.antilagBackfireCd <= 0) {
+            state.antilagBackfireCd = 28 + Math.random() * 18;
+            if (Math.random() < 0.35) {
+              state.repairTimer = 4.0;
+              state.repairReason = "直通偏时点火剧烈回火，靠边检修 4s";
+              addLog("排气管一声巨响回火喷出蓝焰，靠边检修 4 秒。");
+            }
+          }
+        }
+      }
+
+      // 离地后尾部小喷气持续提供空中巡航推力
+      if (f.airborne) {
+        state.speed = Math.max(280, state.speed + (state.motorHolding ? 14 : 3.5) * dt);
+      }
+
+      // 自然风阻与滚阻（无刹车）
+      if (state.speed > 0) {
+        const decel = p.rollDrag + state.speed * p.linearDrag + state.speed * state.speed * p.dragFactor;
+        state.speed = Math.max(0, state.speed - decel * dt);
+      }
+
+      // 海豚跳速度微抖
+      if (p.porpoising) {
+        state.speed = Math.max(280, state.speed + Math.sin(state.elapsed * 32) * 0.45);
+      }
+
+      // 死亡摇摆报警累计（2 秒不处理自动断油滑行 + 检修 5 秒）
+      if (!f.airborne && state.speed >= p.wobbleThreshold && state.speed >= 105) {
+        state.wobbleTimer += dt;
+        if (state.wobbleTimer >= 2.0) {
+          state.wobbleTimer = 0;
+          state.motorHolding = false;
+          state.repairTimer = 5.0;
+          state.repairReason = "触发死亡摇摆！自动断油靠风阻滑行减速并检修 5s";
+          addLog("前轮剧烈死亡摇摆！自动断油滑行降速并检修 5 秒（永远不装刹车）。");
+          if (state.ae86Challenge.active) {
+            finishAe86Challenge(false, "触发死亡摇摆");
+          }
+        }
+      } else {
+        state.wobbleTimer = Math.max(0, state.wobbleTimer - dt * 1.5);
       }
     }
 
     if (state.speed > p.cap) state.speed = p.cap;
     if (state.speed > state.peakSpeed) recordNewPeak(state.speed);
 
-    // 5) 推进检测
-    checkProgression(dt);
+    // 6) AE86 踢馆限时赛监控
+    if (state.ae86Challenge.active) {
+      state.ae86Challenge.remaining -= dt;
+      if (state.speed > state.ae86Challenge.maxDuringRun) {
+        state.ae86Challenge.maxDuringRun = state.speed;
+      }
+      dom.challengeLine.textContent = `AE86 盘山对决中：剩余 ${Math.max(
+        0,
+        state.ae86Challenge.remaining
+      ).toFixed(1)}s ｜ 目标 ≥ 138 km/h（当前本轮最高 ${state.ae86Challenge.maxDuringRun.toFixed(1)}）`;
 
-    // 6) 25 km/h 后：流动评论区、热度、审美疲劳与资金分成
+      if (state.ae86Challenge.maxDuringRun >= 138.0) {
+        finishAe86Challenge(true);
+      } else if (state.ae86Challenge.remaining <= 0) {
+        finishAe86Challenge(false, "15 秒内未达 138 km/h");
+      }
+    }
+
+    // 7) 推进检测
+    checkProgression(dt, p);
+
+    // 8) 25 km/h 后社交评论流、热度、审美疲劳与商业变现
     if (f.milestone25) {
       state.nextCommentCountdown -= dt;
       if (state.nextCommentCountdown <= 0) {
         spawnNextComment();
-        const speedRatio = Math.min(1, state.speed / 45);
+        const speedRatio = Math.min(1, state.speed / Math.max(45, state.peakSpeed));
         const minGap = 4 + (1 - speedRatio) * 5;
-        const maxGap = 7 + (1 - speedRatio) * 9; // 4 ~ 16 秒动态刷新
+        const maxGap = 7 + (1 - speedRatio) * 9;
         state.nextCommentCountdown = minGap + Math.random() * (maxGap - minGap);
       }
 
       const stagnantSec = state.elapsed - state.lastPeakTime;
-      const hypeMult = (f.hasActionCam ? 2.0 : 1.0) * (f.hasFairing ? 1.35 : 1.0);
-      const fatigueThreshold = f.hasActionCam ? 55 : 30;
+      const hypeMult =
+        (f.hasActionCam ? 2.0 : 1.0) *
+        (f.hasFairing ? 1.35 : 1.0) *
+        (f.shellRoute === "delivery" ? 1.6 : 1.0) *
+        (f.hasRedPaint ? 1.4 : 1.0) *
+        (f.hasAntilag ? 2.2 : 1.0);
+      const fatigueThreshold = f.hasActionCam ? 55 : 32;
 
       if (state.speed >= 18) {
-        const baseGain = Math.max(0.3, (state.speed - 14) * 0.42) * hypeMult;
-        if (stagnantSec > fatigueThreshold && state.peakSpeed < 50) {
+        const baseGain = Math.max(0.4, (state.speed - 14) * (f.hasMotor ? 0.55 : 0.42)) * hypeMult;
+        if (stagnantSec > fatigueThreshold && !f.airborne) {
           state.fatigueActive = true;
-          state.hype = Math.max(12, state.hype + (baseGain * 0.25 - 0.9) * dt);
+          state.hype = Math.max(20, state.hype + (baseGain * 0.3 - 1.2) * dt);
         } else {
           state.fatigueActive = false;
           state.hype += baseGain * dt;
         }
-      } else if (state.hype > 12) {
+      } else if (state.hype > 15) {
         state.fatigueActive = true;
-        state.hype = Math.max(12, state.hype - 0.8 * dt);
+        state.hype = Math.max(15, state.hype - 0.8 * dt);
       }
 
-      const targetFans = Math.max(1, Math.floor(1 + state.hype * 0.65));
+      const targetFans = Math.max(1, Math.floor(1 + state.hype * 2.2));
       if (targetFans > state.fans) state.fans = targetFans;
-      state.views = Math.max(state.views, Math.floor(12 + state.hype * 28));
-      state.likes = Math.max(state.likes, Math.floor(1 + state.hype * 2.4));
+      state.views = Math.max(state.views, Math.floor(12 + state.hype * 65));
+      state.likes = Math.max(state.likes, Math.floor(1 + state.hype * 5.2));
 
-      // 30 km/h 接单后，持续产生平台流量分成（随热度与速度提升）
+      // 资金变现流（随阶段与速度平滑放大，保证 Stage 1->2 经济紧凑不枯燥）
       if (f.adAccepted) {
-        const activeFactor = state.speed >= 15 ? 1.0 : 0.25;
-        const camShareCut = f.hasActionCam ? 0.92 : 1.0; // 给同学一点微额分成
-        const rate = Math.max(1.5, state.hype * 0.14 * activeFactor * camShareCut);
+        const activeFactor = state.speed >= 15 ? 1.0 : 0.3;
+        const stageScale =
+          state.peakSpeed >= 220
+            ? 2.8
+            : state.peakSpeed >= 100
+              ? 1.45
+              : state.peakSpeed >= 50
+                ? 0.65
+                : 0.14;
+        const rate = Math.max(2.0, (state.hype * stageScale + state.speed * (f.hasMotor ? 6 : 0)) * activeFactor);
         state.lastFundsRate = rate;
         state.funds += rate * dt;
       }
     }
 
-    renderFrame();
+    renderFrame(p);
     requestAnimationFrame(tick);
   }
 
-  function renderFrame() {
+  function renderFrame(p) {
     const f = state.flags;
 
     dom.speedValue.textContent = state.speed.toFixed(1);
@@ -2688,33 +4376,115 @@ body {
 
     if (f.adAccepted) {
       dom.fundsValue.textContent = Math.floor(state.funds).toLocaleString("zh-CN");
-      dom.fundsRate.textContent = `+¥${state.lastFundsRate.toFixed(0)}/s`;
+      dom.fundsRate.textContent = `+¥${Math.round(state.lastFundsRate).toLocaleString("zh-CN")}/s`;
     }
 
+    // Stage 2 电驱/燃油基础数值与遥测更新
     if (f.hasMotor) {
-      const t = Math.round(state.motorTemp);
+      dom.motorPowerValue.textContent = `${p.livePower.toFixed(1)} / ${p.powerKw.toFixed(1)} kW`;
+      const loadPct = Math.round(state.engineLoad);
       dom.motorTempValue.textContent =
-        state.motorOverheatTimer > 0
-          ? `${t}°C（过热保护 ${state.motorOverheatTimer.toFixed(1)}s）`
-          : t >= 82
-            ? `${t}°C（临近红线）`
-            : `${t}°C`;
+        state.overheatTimer > 0
+          ? `${loadPct}%（过热冷却 ${state.overheatTimer.toFixed(1)}s）`
+          : loadPct >= 75
+            ? `${loadPct}%（红线爆发 +20%）`
+            : `${loadPct}%`;
+
+      if (f.hasF1Hybrid) {
+        dom.ersValue.textContent = `${Math.round(state.ersCharge)}%`;
+      }
+
+      // 海豚跳视觉微震
+      dom.actionBox.classList.toggle("porpoising", Boolean(p.porpoising));
+
+      // 故障/死亡摇摆报警条
+      if (state.repairTimer > 0) {
+        dom.alarmLine.classList.remove("hidden");
+        dom.alarmLine.textContent = `${state.repairReason}（剩余 ${state.repairTimer.toFixed(1)}s）`;
+      } else if (state.wobbleTimer > 0.05) {
+        dom.alarmLine.classList.remove("hidden");
+        dom.alarmLine.textContent = `【死亡摇摆报警】前轮剧烈共振！请右拉下压力或松油门（${(
+          2.0 - state.wobbleTimer
+        ).toFixed(1)}s 后断油检修）`;
+      } else if (p.porpoising) {
+        dom.alarmLine.classList.remove("hidden");
+        dom.alarmLine.textContent = "【海豚跳警告】300+ km/h 文丘里底板气动共振颠簸！";
+      } else {
+        dom.alarmLine.classList.add("hidden");
+      }
+
+      // 100 km/h 遥测面板实时刷新
+      if (f.s2Milestone100) {
+        dom.teleMass.textContent = `${p.mass.toFixed(1)} kg`;
+        dom.telePower.textContent = `${p.livePower.toFixed(1)} kW`;
+        dom.teleCda.textContent = `${p.cda.toFixed(2)} m²`;
+        dom.teleDownforce.textContent =
+          p.downforceKgf >= 0
+            ? `+${p.downforceKgf} kgf @${Math.round(state.speed)}`
+            : `${p.downforceKgf} kgf（升力）`;
+        dom.teleGrip.textContent = `${p.tireBar.toFixed(1)} bar · ${p.gripPct}%`;
+        dom.teleStability.textContent = p.stabilityText;
+
+        // 372 km/h 死胡同与摇摆时关键指标泛红报警
+        const inWall372 = f.hasMiniJet && !f.airborne && state.timers.wall372 >= 2.0;
+        dom.teleCda.classList.toggle("danger", inWall372);
+        dom.teleDownforce.classList.toggle("danger", inWall372 || p.downforceKgf < -60);
+        dom.teleStability.classList.toggle("danger", Boolean(p.stabilityDanger));
+      }
+
+      // 滑块读数更新
+      if (f.hasF1Wings) {
+        if (state.aeroAngle < 0) {
+          dom.aeroAngleReadout.textContent = `${state.aeroAngle}°（反转攻角 · 化阻为升！）`;
+        } else if (state.aeroAngle <= 25) {
+          dom.aeroAngleReadout.textContent = `${state.aeroAngle}%（极低阻冲刺）`;
+        } else if (state.aeroAngle >= 75) {
+          dom.aeroAngleReadout.textContent = `${state.aeroAngle}%（高下压贴地）`;
+        } else {
+          dom.aeroAngleReadout.textContent = `${state.aeroAngle}%（平衡区间）`;
+        }
+      }
+
+      // 爆发整活按钮刷新
+      if (f.hasCo2Boost) {
+        dom.co2Btn.disabled = state.co2Cooldown > 0 || state.repairTimer > 0 || Boolean(state.busyTask);
+        dom.co2Btn.textContent =
+          state.co2Cooldown > 0
+            ? `灭火器冷却（${state.co2Cooldown.toFixed(0)}s）`
+            : "喷射二氧化碳灭火器（+18 km/h）";
+      }
+      if (f.hasNosBoost) {
+        dom.nosBtn.disabled = state.nosCooldown > 0 || state.repairTimer > 0 || Boolean(state.busyTask);
+        dom.nosBtn.textContent =
+          state.nosCooldown > 0 ? `NOS 充压中（${state.nosCooldown.toFixed(0)}s）` : "喷射 NOS 氮气（+35 km/h）";
+      }
     }
 
-    // 主按钮文案与状态演化：推轮椅 -> 摇手柄 -> 长按拧电门
+    // 主按钮文案与红线发抖状态
+    dom.pushBtn.classList.remove("redline-hot");
     if (state.busyTask) {
       dom.pushBtn.disabled = true;
       dom.pushBtn.classList.remove("holding");
-      dom.pushBtn.textContent = `折腾中（${state.busyTask.remaining.toFixed(1)}s）`;
+      dom.pushBtn.textContent = `施工中（${state.busyTask.remaining.toFixed(1)}s）`;
+    } else if (state.repairTimer > 0) {
+      dom.pushBtn.disabled = true;
+      dom.pushBtn.classList.remove("holding");
+      dom.pushBtn.textContent = `检修停机（${state.repairTimer.toFixed(1)}s）`;
     } else if (f.hasMotor) {
-      if (state.motorOverheatTimer > 0) {
+      const verb = f.hasCbrEngine ? "轰油门" : "拧电门";
+      if (state.overheatTimer > 0) {
         dom.pushBtn.disabled = true;
         dom.pushBtn.classList.remove("holding");
-        dom.pushBtn.textContent = `拧电门（过热散热 ${state.motorOverheatTimer.toFixed(1)}s）`;
+        dom.pushBtn.textContent = `${verb}（过热保护 ${state.overheatTimer.toFixed(1)}s）`;
       } else {
         dom.pushBtn.disabled = false;
         dom.pushBtn.classList.toggle("holding", state.motorHolding);
-        dom.pushBtn.textContent = state.motorHolding ? "拧电门（给电加速中）" : "长按：拧电门";
+        if (p.inRedline) {
+          dom.pushBtn.classList.add("redline-hot");
+          dom.pushBtn.textContent = `${verb}（红线爆发 +20%！）`;
+        } else {
+          dom.pushBtn.textContent = state.motorHolding ? `${verb}（输出中）` : `长按：${verb}`;
+        }
       }
     } else {
       dom.pushBtn.classList.remove("holding");
@@ -2733,12 +4503,13 @@ body {
   }
 
   // =========================================================================
-  // 14. 重置与交互事件绑定
+  // 16. 重置与事件监听
   // =========================================================================
   function resetGame() {
     state = createInitialState();
 
     dom.app.classList.add("single-column");
+    dom.actionBox.classList.remove("porpoising");
     dom.phoneColumn.classList.add("hidden");
     dom.eraRuler.classList.add("hidden");
     dom.eraRuler.textContent = "";
@@ -2746,6 +4517,19 @@ body {
     dom.fundsCell.classList.add("hidden");
     dom.tuckBtn.classList.add("hidden");
     dom.sailBtn.classList.add("hidden");
+    dom.boostRow.classList.add("hidden");
+    dom.co2Btn.classList.add("hidden");
+    dom.nosBtn.classList.add("hidden");
+
+    dom.aeroSliderWrap.classList.add("hidden");
+    dom.aeroSliderWrap.classList.remove("broken-left");
+    dom.aeroSlider.min = "0";
+    dom.aeroSlider.value = "60";
+    dom.aeroLeftLabel.textContent = "低阻极速";
+    dom.aeroLeftLabel.classList.remove("aero-left-inverted");
+
+    dom.challengeLine.classList.add("hidden");
+    dom.alarmLine.classList.add("hidden");
     dom.busyLine.classList.add("hidden");
 
     dom.statusMetrics.classList.add("hidden");
@@ -2753,8 +4537,14 @@ body {
     dom.cdMetric.classList.add("hidden");
     dom.dragMetric.classList.add("hidden");
     dom.weatherMetric.classList.add("hidden");
+    dom.venueMetric.classList.add("hidden");
+    dom.venueValue.textContent = "城市主干道";
     dom.motorPowerMetric.classList.add("hidden");
     dom.motorTempMetric.classList.add("hidden");
+    dom.ersMetric.classList.add("hidden");
+
+    dom.telemetryBox.classList.add("hidden");
+    dom.telemetryMode.textContent = "GROUND TELEMETRY";
 
     dom.todoBox.classList.add("hidden");
     dom.todoTitle.textContent = "灵感本";
@@ -2781,20 +4571,22 @@ body {
     dom.gearList.innerHTML = "";
 
     switchTab("messages");
-    renderFrame();
+    renderFrame(getVehicleTelemetryAndPhysics());
   }
 
-  // 鼠标/触控支持：未装电机时点击推/摇；装电机后支持长按拧电门
   dom.pushBtn.addEventListener("click", () => {
     if (!state.flags.hasMotor) handleManualPush();
   });
 
   function startThrottle() {
-    if (state.flags.hasMotor && !state.busyTask && state.motorOverheatTimer <= 0) {
+    if (state.flags.hasMotor && !state.busyTask && state.overheatTimer <= 0 && state.repairTimer <= 0) {
       state.motorHolding = true;
     }
   }
   function stopThrottle() {
+    if (state.motorHolding && state.flags.inductionType === "turbo" && state.turboSpool > 0.6) {
+      addLog("松开油门，涡轮泄压阀发出一声清脆的“呲——”。");
+    }
     state.motorHolding = false;
   }
 
@@ -2805,13 +4597,18 @@ body {
 
   dom.tuckBtn.addEventListener("click", toggleTuck);
   dom.sailBtn.addEventListener("click", toggleSail);
+  dom.co2Btn.addEventListener("click", triggerCo2Boost);
+  dom.nosBtn.addEventListener("click", triggerNosBoost);
   dom.resetBtn.addEventListener("click", resetGame);
+
+  dom.aeroSlider.addEventListener("input", () => {
+    state.aeroAngle = Number(dom.aeroSlider.value);
+  });
 
   [dom.tabMessages, dom.tabNews, dom.tabSocial, dom.tabDm].forEach((btn) => {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
   });
 
-  // 空格键支持：手动期点按推/摇，电驱期长按拧电门
   window.addEventListener("keydown", (e) => {
     if (e.code === "Space") {
       if (document.activeElement && document.activeElement.tagName === "BUTTON") {
